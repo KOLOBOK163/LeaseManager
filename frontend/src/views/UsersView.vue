@@ -1,168 +1,150 @@
 <template>
   <div class="users-page">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2>Управление пользователями</h2>
-      <button class="btn btn-primary" @click="showCreateModal = true">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
-          <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
-        </svg>
+    <header class="page-header">
+      <h1>Управление пользователями</h1>
+      <button @click="showCreateModal = true" class="btn">
         Добавить пользователя
       </button>
+    </header>
+
+    <div v-if="loading" class="loading-state">
+      <div class="loading-spinner"></div>
     </div>
 
-    <!-- Таблица пользователей -->
-    <div class="card">
-      <div class="card-body">
-        <div v-if="loading" class="text-center py-5">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Загрузка...</span>
-          </div>
-        </div>
-        <div v-else-if="users.length === 0" class="text-center py-5 text-muted">
-          Пользователи не найдены
-        </div>
-        <table v-else class="table table-hover">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Имя пользователя</th>
-              <th>ФИО</th>
-              <th>Email</th>
-              <th>Роль</th>
-              <th>Статус</th>
-              <th class="text-end">Действия</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="user in users" :key="user.id">
-              <td>{{ user.id }}</td>
-              <td><strong>{{ user.username }}</strong></td>
-              <td>{{ user.fullName }}</td>
-              <td>{{ user.email }}</td>
-              <td>
-                <span :class="roleBadgeClass(user.role)">
-                  {{ roleLabel(user.role) }}
-                </span>
-              </td>
-              <td>
-                <span :class="user.active ? 'badge bg-success' : 'badge bg-secondary'">
-                  {{ user.active ? 'Активен' : 'Заблокирован' }}
-                </span>
-              </td>
-              <td class="text-end">
-                <div class="btn-group btn-group-sm">
-                  <button
-                    :class="user.active ? 'btn btn-outline-warning' : 'btn btn-outline-success'"
-                    @click="toggleUserActive(user)"
-                    :title="user.active ? 'Заблокировать' : 'Разблокировать'">
-                    <svg v-if="user.active" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
-                    </svg>
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M11 1a2 2 0 0 0-2 2v4a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h5V3a3 3 0 0 1 6 0v4a.5.5 0 0 1-1 0V3a2 2 0 0 0-2-2z"/>
-                    </svg>
-                  </button>
-                  <button class="btn btn-outline-primary" @click="showChangePasswordModal(user)" title="Сменить пароль">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M8 1a2 2 0 0 1 2 2v2H6V3a2 2 0 0 1 2-2zm3 4V3a3 3 0 1 0-6 0v2H3.36a1.5 1.5 0 0 0-1.483 1.277L.85 13.13A1.5 1.5 0 0 0 2.34 15h11.32a1.5 1.5 0 0 0 1.488-1.87l-1.04-4.853A1.5 1.5 0 0 0 12.64 5H11zm-4 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
-                    </svg>
-                  </button>
-                  <button class="btn btn-outline-secondary" @click="editUser(user)" title="Редактировать">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
-                    </svg>
-                  </button>
-                  <button class="btn btn-outline-danger" @click="confirmDeleteUser(user)" title="Удалить" :disabled="user.username === currentUser?.username">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
-                      <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
-                    </svg>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div v-else-if="users.length === 0" class="empty-state">
+      <p>Пользователи не найдены</p>
+    </div>
+
+    <div v-else class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Имя пользователя</th>
+            <th>ФИО</th>
+            <th>Email</th>
+            <th>Роль</th>
+            <th>Статус</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="user in users" :key="user.id">
+            <td>{{ user.id }}</td>
+            <td><strong>{{ user.username }}</strong></td>
+            <td>{{ user.fullName }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              <span :class="getRoleClass(user.role)">
+                {{ getRoleLabel(user.role) }}
+              </span>
+            </td>
+            <td>
+              <span :class="user.active ? 'badge badge-success' : 'badge badge-neutral'">
+                {{ user.active ? 'Активен' : 'Заблокирован' }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <button
+                :class="user.active ? 'btn-sm btn-warning' : 'btn-sm btn-success'"
+                @click="toggleUserActive(user)"
+                :title="user.active ? 'Заблокировать' : 'Разблокировать'">
+                {{ user.active ? '🔒' : '🔓' }}
+              </button>
+              <button @click="showChangePasswordModal(user)" class="btn-sm" title="Сменить пароль">
+                🔑
+              </button>
+              <button @click="editUser(user)" class="btn-sm" title="Редактировать">
+                ✏️
+              </button>
+              <button
+                @click="confirmDeleteUser(user)"
+                class="btn-sm btn-secondary"
+                title="Удалить"
+                :disabled="user.username === currentUsername">
+                🗑️
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <!-- Модальное окно создания/редактирования -->
-    <div v-if="showCreateModal || showEditModal" class="modal fade show d-block" tabindex="-1">
-      <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">{{ showCreateModal ? 'Новый пользователь' : 'Редактирование пользователя' }}</h5>
-            <button type="button" class="btn-close" @click="closeModal"></button>
+    <div v-if="showCreateModal || showEditModal" class="modal-overlay" @click="closeModal">
+      <div class="modal-content" @click.stop>
+        <header class="modal-header">
+          <h2>{{ showEditModal ? 'Редактирование пользователя' : 'Новый пользователь' }}</h2>
+          <button @click="closeModal" class="btn-close">&times;</button>
+        </header>
+        <form @submit.prevent="submitForm" class="modal-body">
+          <div class="form-group">
+            <label for="username">Имя пользователя *</label>
+            <input id="username" v-model="form.username" type="text" class="input" required />
           </div>
-          <div class="modal-body">
-            <form @submit.prevent="submitForm">
-              <div class="mb-3">
-                <label class="form-label">Имя пользователя *</label>
-                <input type="text" class="form-control" v-model="form.username" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">ФИО *</label>
-                <input type="text" class="form-control" v-model="form.fullName" :required="showCreateModal" />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Email *</label>
-                <input type="email" class="form-control" v-model="form.email" :required="showCreateModal" />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Пароль {{ showEditModal ? '(оставьте пустым, чтобы не менять)' : '*' }}</label>
-                <input type="password" class="form-control" :required="showCreateModal" v-model="form.password" />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Роль *</label>
-                <select class="form-select" v-model="form.role" required>
-                  <option value="MANAGER">Менеджер</option>
-                  <option value="ADMIN">Администратор</option>
-                </select>
-              </div>
-            </form>
+
+          <div class="form-group">
+            <label for="fullName">ФИО *</label>
+            <input id="fullName" v-model="form.fullName" type="text" class="input" :required="showCreateModal" />
           </div>
+
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input id="email" v-model="form.email" type="email" class="input" :required="showCreateModal" />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Пароль {{ showEditModal ? '(оставьте пустым, чтобы не менять)' : '*' }}</label>
+            <input id="password" v-model="form.password" type="password" class="input" :required="showCreateModal" minlength="6" />
+          </div>
+
+          <div class="form-group">
+            <label for="role">Роль *</label>
+            <select id="role" v-model="form.role" class="input" required>
+              <option value="MANAGER">Менеджер</option>
+              <option value="ADMIN">Администратор</option>
+              <option value="CLIENT">Клиент</option>
+            </select>
+          </div>
+
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="closeModal">Отмена</button>
-            <button type="button" class="btn btn-primary" @click="submitForm" :disabled="submitting">
+            <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
+            <button type="submit" class="btn" :disabled="submitting">
               {{ submitting ? 'Сохранение...' : 'Сохранить' }}
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
-    <div v-if="showCreateModal || showEditModal" class="modal-backdrop fade show"></div>
 
     <!-- Модальное окно смены пароля -->
-    <div v-if="showPasswordModal" class="modal fade show d-block" tabindex="-1">
-      <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Смена пароля</h5>
-            <button type="button" class="btn-close" @click="showPasswordModal = false"></button>
+    <div v-if="showPasswordModal" class="modal-overlay" @click="showPasswordModal = false">
+      <div class="modal-content modal-small" @click.stop>
+        <header class="modal-header">
+          <h2>Смена пароля</h2>
+          <button @click="showPasswordModal = false" class="btn-close">&times;</button>
+        </header>
+        <div class="modal-body">
+          <p class="mb-3"><strong>{{ selectedUser?.username }}</strong></p>
+          <div class="form-group">
+            <label for="newPassword">Новый пароль *</label>
+            <input id="newPassword" v-model="newPassword" type="password" class="input" minlength="6" required />
+            <small class="form-hint">Минимум 6 символов</small>
           </div>
-          <div class="modal-body">
-            <p class="mb-2"><strong>{{ selectedUser?.username }}</strong></p>
-            <div class="mb-3">
-              <label class="form-label">Новый пароль *</label>
-              <input type="password" class="form-control" v-model="newPassword" minlength="6" required />
-              <small class="text-muted">Минимум 6 символов</small>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="showPasswordModal = false">Отмена</button>
-            <button type="button" class="btn btn-primary" @click="submitPasswordChange" :disabled="submittingPassword">
-              {{ submittingPassword ? 'Сохранение...' : 'Применить' }}
-            </button>
-          </div>
+        </div>
+        <div class="modal-footer">
+          <button @click="showPasswordModal = false" class="btn btn-secondary">Отмена</button>
+          <button @click="submitPasswordChange" class="btn" :disabled="submittingPassword">
+            {{ submittingPassword ? 'Изменение...' : 'Изменить пароль' }}
+          </button>
         </div>
       </div>
     </div>
-    <div v-if="showPasswordModal" class="modal-backdrop fade show"></div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, computed, reactive, onMounted } from 'vue'
 import { usersApi, type User, type UserRole, type CreateUserRequest, type UpdateUserRequest } from '@/types/user'
 
 const users = ref<User[]>([])
@@ -176,12 +158,13 @@ const editingUserId = ref<number | null>(null)
 const selectedUser = ref<User | null>(null)
 const newPassword = ref('')
 
-// Получение текущего пользователя из localStorage
-const currentUser = computed(() => {
+// Получение имени текущего пользователя из localStorage
+const currentUsername = computed(() => {
   const userStr = localStorage.getItem('user')
   if (userStr) {
     try {
-      return JSON.parse(userStr)
+      const user = JSON.parse(userStr)
+      return user.username
     } catch {
       return null
     }
@@ -215,7 +198,7 @@ const toggleUserActive = async (user: User) => {
 
   try {
     await usersApi.toggleActive(user.id, !user.active)
-    loadUsers()
+    await loadUsers()
   } catch (error: any) {
     console.error('Failed to toggle user active status:', error)
     const message = error.response?.data?.message || 'Ошибка при изменении статуса пользователя'
@@ -251,7 +234,7 @@ const submitForm = async () => {
       await usersApi.createUser(form as CreateUserRequest)
     }
     closeModal()
-    loadUsers()
+    await loadUsers()
   } catch (error: any) {
     console.error('Failed to save user:', error)
     const message = error.response?.data?.message || 'Ошибка при сохранении пользователя'
@@ -272,6 +255,7 @@ const submitPasswordChange = async () => {
     alert('Пароль должен быть не менее 6 символов')
     return
   }
+
   submittingPassword.value = true
   try {
     await usersApi.changePassword(selectedUser.value.id, newPassword.value)
@@ -288,9 +272,10 @@ const submitPasswordChange = async () => {
 
 const confirmDeleteUser = async (user: User) => {
   if (!confirm(`Удалить пользователя "${user.username}"?`)) return
+
   try {
     await usersApi.deleteUser(user.id)
-    loadUsers()
+    await loadUsers()
   } catch (error: any) {
     console.error('Failed to delete user:', error)
     const message = error.response?.data?.message || 'Ошибка при удалении пользователя'
@@ -309,12 +294,19 @@ const closeModal = () => {
   form.email = ''
 }
 
-const roleBadgeClass = (role: string) => {
-  return role === 'ADMIN' ? 'badge bg-danger' : 'badge bg-primary'
+const getRoleClass = (role: string) => {
+  if (role === 'ADMIN') return 'badge badge-error'
+  if (role === 'CLIENT') return 'badge badge-info'
+  return 'badge badge-neutral'
 }
 
-const roleLabel = (role: string) => {
-  return role === 'ADMIN' ? 'Администратор' : 'Менеджер'
+const getRoleLabel = (role: string) => {
+  const labels: Record<string, string> = {
+    'ADMIN': 'Администратор',
+    'MANAGER': 'Менеджер',
+    'CLIENT': 'Клиент'
+  }
+  return labels[role] || role
 }
 
 onMounted(() => {
@@ -324,10 +316,292 @@ onMounted(() => {
 
 <style scoped>
 .users-page {
-  padding: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--spacing-5) var(--spacing-4);
 }
 
-.modal {
-  background-color: rgba(0, 0, 0, 0.5);
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-5);
+}
+
+.page-header h1 {
+  font-size: var(--font-size-3xl);
+  margin: 0;
+}
+
+.loading-state,
+.empty-state {
+  padding: var(--spacing-6);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.table-container {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--spacing-3);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table th {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.actions-cell {
+  display: flex;
+  gap: var(--spacing-1);
+  justify-content: flex-end;
+}
+
+.btn {
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: background var(--transition-base);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover {
+  background: var(--color-border);
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: 4px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.badge-error {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.badge-success {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.badge-neutral {
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+}
+
+.badge-info {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.btn-sm {
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--font-size-sm);
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-base);
+  border-radius: 4px;
+}
+
+.btn-sm:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.btn-sm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-sm.btn-warning {
+  background: var(--color-warning);
+}
+
+.btn-sm.btn-warning:hover {
+  background: #c2410c;
+}
+
+.btn-sm.btn-success {
+  background: var(--color-success);
+}
+
+.btn-sm.btn-success:hover {
+  background: #15803d;
+}
+
+.btn-sm.btn-secondary {
+  background: #93c5fd;
+}
+
+.btn-sm.btn-secondary:hover:not(:disabled) {
+  background: #60a5fa;
+}
+
+.modal-small {
+  max-width: 400px;
+}
+
+.mb-3 {
+  margin-bottom: var(--spacing-3);
+}
+
+.form-hint {
+  display: block;
+  margin-top: var(--spacing-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Modal styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-4);
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-header h2 {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  margin: 0;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 28px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.btn-close:hover {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.modal-body {
+  padding: var(--spacing-5);
+}
+
+.form-group {
+  margin-bottom: var(--spacing-4);
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: var(--spacing-2);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.input {
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: var(--font-size-sm);
+  transition: border-color var(--transition-base);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.modal-footer {
+  display: flex;
+  gap: var(--spacing-3);
+  justify-content: flex-end;
+  margin-top: var(--spacing-5);
+}
+
+@media (max-width: 768px) {
+  .users-page {
+    padding: var(--spacing-4) var(--spacing-3);
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+  }
+
+  .table {
+    font-size: var(--font-size-sm);
+  }
+
+  .actions-cell {
+    flex-wrap: wrap;
+  }
 }
 </style>

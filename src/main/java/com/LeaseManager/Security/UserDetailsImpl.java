@@ -34,7 +34,7 @@ public class UserDetailsImpl implements UserDetails {
         GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
         return new UserDetailsImpl(
                 user.getId(),
-                user.getClientId() != null ? user.getClientId().getId() : null,
+                user.getClient() != null ? user.getClient().getId() : null,
                 user.getUsername(),
                 user.getPassword(),
                 Collections.singletonList(authority)

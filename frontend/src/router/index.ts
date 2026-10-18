@@ -6,6 +6,7 @@ const router = createRouter({
   routes: [
     {
       path: '/',
+      name: 'Root',
       redirect: '/dashboard'
     },
     {
@@ -91,6 +92,19 @@ const router = createRouter({
       name: 'Incidents',
       component: () => import('@/views/IncidentsView.vue'),
       meta: { requiresAuth: true }
+    },
+    // Клиентский портал
+    {
+      path: '/client-portal',
+      name: 'ClientPortal',
+      component: () => import('@/views/ClientPortalView.vue'),
+      meta: { requiresAuth: true, requiresClient: true }
+    },
+    {
+      path: '/client-portal/equipment/:id',
+      name: 'ClientEquipmentDetail',
+      component: () => import('@/views/ClientEquipmentDetailView.vue'),
+      meta: { requiresAuth: true, requiresClient: true }
     }
   ]
 })
@@ -103,12 +117,26 @@ router.beforeEach((to, _from, next) => {
   const isAuthenticated = authStore.isAuthenticated
   const userRole = authStore.userRole
 
+  if(to.path === '/')
+  {
+    if(!isAuthenticated) return next('/login')
+      return next(userRole === 'CLIENT' ? '/client-portal' : "/dashboard")
+  }
+
   if (to.meta.requiresAuth && !isAuthenticated) {
     next('/login')
   } else if (to.meta.guest && isAuthenticated) {
-    next('/dashboard')
+    // Перенаправление после логина в зависимости от роли
+    if (userRole === 'CLIENT') {
+      next('/client-portal')
+    } else {
+      next('/dashboard')
+    }
   } else if (to.meta.requiresAdmin && userRole !== 'ADMIN') {
     // Доступ только для администраторов
+    next('/dashboard')
+  } else if (to.meta.requiresClient && userRole !== 'CLIENT') {
+    // Доступ только для клиентов
     next('/dashboard')
   } else {
     next()

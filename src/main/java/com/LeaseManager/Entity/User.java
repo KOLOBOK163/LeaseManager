@@ -31,6 +31,6 @@ public class User {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "client_id")
-    private Client clientId;
+    private Client client;
 
 }

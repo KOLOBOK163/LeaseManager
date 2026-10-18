@@ -1,263 +1,253 @@
 <template>
   <div class="clients-page">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2>Клиенты</h2>
-      <button class="btn btn-primary" @click="showCreateModal = true">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
-          <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
-        </svg>
-        Добавить клиента
-      </button>
+    <header class="page-header">
+      <h1>Клиенты</h1>
+      <button @click="openCreateModal" class="btn btn-primary">Добавить клиента</button>
+    </header>
+
+    <div class="search-bar">
+      <input
+        type="search"
+        v-model="searchQuery"
+        @input="debouncedSearch"
+        placeholder="Поиск по ФИО, наименованию, телефону, email, ИНН..."
+        class="input"
+      />
     </div>
 
-    <!-- Поиск -->
-    <div class="card mb-4">
-      <div class="card-body">
-        <div class="row g-3">
-          <div class="col-md-6">
-            <input
-              type="text"
-              class="form-control"
-              placeholder="Поиск по ФИО, наименованию организации, телефону, email, ИНН..."
-              v-model="searchQuery"
-              @input="debouncedSearch"
-            />
-          </div>
-        </div>
-      </div>
+    <div v-if="loading" class="loading-state">
+      <div class="loading-spinner"></div>
     </div>
 
-    <!-- Таблица клиентов -->
-    <div class="card">
-      <div class="card-body">
-        <div v-if="loading" class="text-center py-5">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Загрузка...</span>
-          </div>
-        </div>
-        <div v-else-if="clients.length === 0" class="text-center py-5 text-muted">
-          Клиенты не найдены
-        </div>
-        <table v-else class="table table-hover">
-          <thead>
-            <tr>
-              <th>ФИО / Наименование организации</th>
-              <th>Телефон</th>
-              <th>Email</th>
-              <th>ИНН</th>
-              <th>Тип</th>
-              <th class="text-end">Действия</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="client in clients" :key="client.id">
-              <td>
-                <router-link :to="`/clients/${client.id}`" class="text-decoration-none">
-                  <strong>{{ getClientDisplayName(client) }}</strong>
-                </router-link>
-              </td>
-              <td>{{ client.phoneNumber || '—' }}</td>
-              <td>{{ client.email || '—' }}</td>
-              <td>{{ client.inn || '—' }}</td>
-              <td>
-                <span :class="clientBadgeClass(client.clientType)">
-                  {{ clientTypeLabel(client.clientType) }}
-                </span>
-              </td>
-              <td class="text-end">
-                <button class="btn btn-sm btn-outline-primary me-1" @click="editClient(client)">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
-                  </svg>
-                </button>
-                <button class="btn btn-sm btn-outline-danger" @click="deleteClient(client)">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
-                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
-                  </svg>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div v-else-if="clients.length > 0" class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ФИО / Наименование организации</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>ИНН</th>
+            <th>Тип</th>
+            <th class="text-end">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="client in clients" :key="client.id" class="clickable-row" @click="viewClient(client.id)">
+            <td>
+              <router-link :to="`/clients/${client.id}`" class="link" @click.prevent="viewClient(client.id)">
+                {{ getClientDisplayName(client) }}
+              </router-link>
+            </td>
+            <td>{{ client.phoneNumber || '—' }}</td>
+            <td>{{ client.email || '—' }}</td>
+            <td>{{ client.inn || '—' }}</td>
+            <td>
+              <span :class="getTypeClass(client.clientType)">
+                {{ getTypeLabel(client.clientType) }}
+              </span>
+            </td>
+            <td class="text-end actions-cell" @click.stop>
+              <button @click="editClient(client)" class="btn-icon" title="Редактировать">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <button @click="deleteClient(client)" class="btn-icon btn-icon-danger" title="Удалить">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <!-- Модальное окно создания/редактирования -->
-    <div v-if="showCreateModal || showEditModal" class="modal fade show d-block" tabindex="-1">
-      <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">{{ showCreateModal ? 'Новый клиент' : 'Редактирование клиента' }}</h5>
-            <button type="button" class="btn-close" @click="closeModal"></button>
+    <div v-else class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <p>Клиенты не найдены</p>
+    </div>
+
+    <!-- Модальное окно создания/редактирования клиента -->
+    <div v-if="showCreateModal || showEditModal" class="modal-overlay" @click="closeModal">
+      <div class="modal-content" @click.stop>
+        <header class="modal-header">
+          <h2>{{ showCreateModal ? 'Новый клиент' : 'Редактирование клиента' }}</h2>
+          <button @click="closeModal" class="btn-close">&times;</button>
+        </header>
+        <form @submit.prevent="submitForm" class="modal-body">
+          <!-- Общая информация -->
+          <h3 class="form-section-title">Общая информация</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="clientType">Тип клиента *</label>
+              <select id="clientType" v-model="form.clientType" class="input" required>
+                <option value="INDIVIDUAL">Физическое лицо</option>
+                <option value="LEGAL_ENTITY">Юридическое лицо</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fullName">
+                {{ form.clientType === 'LEGAL_ENTITY' ? 'ФИО контактного лица' : 'ФИО' }} *
+              </label>
+              <input id="fullName" v-model="form.fullName" type="text" class="input" required />
+            </div>
           </div>
-          <div class="modal-body">
-            <form @submit.prevent="submitForm">
-              <div class="row g-3">
-                <!-- Общие поля -->
-                <div class="col-12">
-                  <h6 class="border-bottom pb-2">Общая информация</h6>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Тип клиента *</label>
-                  <select class="form-select" v-model="form.clientType" required>
-                    <option value="INDIVIDUAL">Физическое лицо</option>
-                    <option value="LEGAL_ENTITY">Юридическое лицо</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">ФИО {{ form.clientType === 'LEGAL_ENTITY' ? '(контактное лицо)' : '' }} *</label>
-                  <input type="text" class="form-control" v-model="form.fullName" required />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Телефон</label>
-                  <input type="text" class="form-control" v-model="form.phoneNumber" placeholder="+7 (999) 123-45-67" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Email</label>
-                  <input type="email" class="form-control" v-model="form.email" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">ИНН</label>
-                  <input type="text" class="form-control" v-model="form.inn"
-                         :placeholder="form.clientType === 'INDIVIDUAL' ? '12 цифр' : '10 цифр'"
-                         :maxlength="form.clientType === 'INDIVIDUAL' ? 12 : 10" />
-                </div>
 
-                <!-- Поля для физических лиц -->
-                <template v-if="form.clientType === 'INDIVIDUAL'">
-                  <div class="col-12 mt-3">
-                    <h6 class="border-bottom pb-2">Паспортные данные</h6>
-                  </div>
-                  <div class="col-md-3">
-                    <label class="form-label">Серия</label>
-                    <input type="text" class="form-control" v-model="form.passportSeries"
-                           placeholder="1234" maxlength="4" />
-                  </div>
-                  <div class="col-md-3">
-                    <label class="form-label">Номер</label>
-                    <input type="text" class="form-control" v-model="form.passportNumber"
-                           placeholder="123456" maxlength="6" />
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label">Дата рождения</label>
-                    <input type="date" class="form-control" v-model="form.birthDate" />
-                  </div>
-                  <div class="col-md-8">
-                    <label class="form-label">Кем выдан</label>
-                    <input type="text" class="form-control" v-model="form.passportIssuedBy"
-                           placeholder="ОУФМС России по..." />
-                  </div>
-                  <div class="col-md-4">
-                    <label class="form-label">Дата выдачи</label>
-                    <input type="date" class="form-control" v-model="form.passportIssueDate" />
-                  </div>
-                  <div class="col-md-4">
-                    <label class="form-label">Код подразделения</label>
-                    <input type="text" class="form-control" v-model="form.passportDepartmentCode"
-                           placeholder="123-456" maxlength="7" />
-                  </div>
-                  <div class="col-md-8">
-                    <label class="form-label">Адрес регистрации</label>
-                    <input type="text" class="form-control" v-model="form.registrationAddress"
-                           placeholder="г. Москва, ул. Ленина, д. 1, кв. 1" />
-                  </div>
-                </template>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phoneNumber">Телефон</label>
+              <input id="phoneNumber" v-model="form.phoneNumber" type="tel" class="input" placeholder="+7 (999) 123-45-67" />
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input id="email" v-model="form.email" type="email" class="input" placeholder="example@mail.com" />
+            </div>
+          </div>
 
-                <!-- Поля для юридических лиц -->
-                <template v-if="form.clientType === 'LEGAL_ENTITY'">
-                  <div class="col-12 mt-3">
-                    <h6 class="border-bottom pb-2">Реквизиты организации</h6>
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label">Наименование организации</label>
-                    <input type="text" class="form-control" v-model="form.companyName"
-                           placeholder="ООО &quot;Рога и копыта&quot;" />
-                  </div>
-                  <div class="col-md-3">
-                    <label class="form-label">КПП</label>
-                    <input type="text" class="form-control" v-model="form.kpp"
-                           placeholder="9 цифр" maxlength="9" />
-                  </div>
-                  <div class="col-md-3">
-                    <label class="form-label">ОГРН</label>
-                    <input type="text" class="form-control" v-model="form.ogrn"
-                           placeholder="13 или 15 цифр" maxlength="15" />
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label">Юридический адрес</label>
-                    <input type="text" class="form-control" v-model="form.legalAddress" />
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label">Фактический адрес</label>
-                    <input type="text" class="form-control" v-model="form.actualAddress"
-                           placeholder="Если отличается от юридического" />
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label">Должность контактного лица</label>
-                    <input type="text" class="form-control" v-model="form.contactPersonPosition"
-                           placeholder="Генеральный директор" />
-                  </div>
-                </template>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="inn">ИНН</label>
+              <input 
+                id="inn" 
+                v-model="form.inn" 
+                type="text" 
+                class="input" 
+                :placeholder="form.clientType === 'INDIVIDUAL' ? '12 цифр' : '10 цифр'"
+                :maxlength="form.clientType === 'INDIVIDUAL' ? 12 : 10"
+              />
+            </div>
+            <div class="form-group" v-if="form.clientType === 'LEGAL_ENTITY'">
+              <label for="kpp">КПП</label>
+              <input id="kpp" v-model="form.kpp" type="text" class="input" placeholder="9 цифр" maxlength="9" />
+            </div>
+          </div>
 
-                <!-- Банковские реквизиты -->
-                <div class="col-12 mt-3">
-                  <h6 class="border-bottom pb-2">Банковские реквизиты</h6>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Расчётный счёт</label>
-                  <input type="text" class="form-control" v-model="form.bankAccount"
-                         placeholder="20 цифр" maxlength="20" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">БИК банка</label>
-                  <input type="text" class="form-control" v-model="form.bik"
-                         placeholder="9 цифр" maxlength="9" />
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">Название банка</label>
-                  <input type="text" class="form-control" v-model="form.bankName"
-                         placeholder="ПАО Сбербанк" />
-                </div>
+          <!-- Поля для физических лиц -->
+          <template v-if="form.clientType === 'INDIVIDUAL'">
+            <h3 class="form-section-title">Паспортные данные</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="passportSeries">Серия</label>
+                <input id="passportSeries" v-model="form.passportSeries" type="text" class="input" maxlength="4" placeholder="1234" />
               </div>
-            </form>
+              <div class="form-group">
+                <label for="passportNumber">Номер</label>
+                <input id="passportNumber" v-model="form.passportNumber" type="text" class="input" maxlength="6" placeholder="123456" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="birthDate">Дата рождения</label>
+              <input id="birthDate" v-model="form.birthDate" type="date" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="passportIssuedBy">Кем выдан</label>
+              <input id="passportIssuedBy" v-model="form.passportIssuedBy" type="text" class="input" placeholder="ОУФМС России по..." />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="passportIssueDate">Дата выдачи</label>
+                <input id="passportIssueDate" v-model="form.passportIssueDate" type="date" class="input" />
+              </div>
+              <div class="form-group">
+                <label for="passportDepartmentCode">Код подразделения</label>
+                <input id="passportDepartmentCode" v-model="form.passportDepartmentCode" type="text" class="input" maxlength="7" placeholder="123-456" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="registrationAddress">Адрес регистрации</label>
+              <input id="registrationAddress" v-model="form.registrationAddress" type="text" class="input" placeholder="г. Москва, ул. Ленина, д. 1, кв. 1" />
+            </div>
+          </template>
+
+          <!-- Поля для юридических лиц -->
+          <template v-if="form.clientType === 'LEGAL_ENTITY'">
+            <h3 class="form-section-title">Реквизиты организации</h3>
+            <div class="form-group">
+              <label for="companyName">Наименование организации</label>
+              <input id="companyName" v-model="form.companyName" type="text" class="input" placeholder='ООО "Ромашка"' />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ogrn">ОГРН / ОГРНИП</label>
+                <input id="ogrn" v-model="form.ogrn" type="text" class="input" placeholder="13 или 15 цифр" maxlength="15" />
+              </div>
+              <div class="form-group">
+                <label for="contactPersonPosition">Должность контактного лица</label>
+                <input id="contactPersonPosition" v-model="form.contactPersonPosition" type="text" class="input" placeholder="Генеральный директор" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="legalAddress">Юридический адрес</label>
+                <input id="legalAddress" v-model="form.legalAddress" type="text" class="input" />
+              </div>
+              <div class="form-group">
+                <label for="actualAddress">Фактический адрес</label>
+                <input id="actualAddress" v-model="form.actualAddress" type="text" class="input" placeholder="Если отличается от юридического" />
+              </div>
+            </div>
+          </template>
+
+          <!-- Банковские реквизиты (для всех) -->
+          <h3 class="form-section-title">Банковские реквизиты</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bankAccount">Расчетный счет</label>
+              <input id="bankAccount" v-model="form.bankAccount" type="text" class="input" placeholder="20 цифр" maxlength="20" />
+            </div>
+            <div class="form-group">
+              <label for="bik">БИК банка</label>
+              <input id="bik" v-model="form.bik" type="text" class="input" placeholder="9 цифр" maxlength="9" />
+            </div>
           </div>
+          <div class="form-group">
+            <label for="bankName">Наименование банка</label>
+            <input id="bankName" v-model="form.bankName" type="text" class="input" placeholder="ПАО Сбербанк" />
+          </div>
+
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="closeModal">Отмена</button>
-            <button type="button" class="btn btn-primary" @click="submitForm" :disabled="submitting">
-              {{ submitting ? 'Сохранение...' : 'Сохранить' }}
+            <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
+            <button type="submit" class="btn btn-primary" :disabled="saving">
+              {{ saving ? 'Сохранение...' : 'Сохранить' }}
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
-    <div v-if="showCreateModal || showEditModal" class="modal-backdrop fade show"></div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { clientApi, type Client, type CreateClientRequest, type UpdateClientRequest } from '@/types/client'
-import { scoringApi } from '@/types/scoring'
+import { scoringApi } from '@/types/scoring' // <-- scoringApi импортируется отсюда!
 
 const router = useRouter()
-
 const clients = ref<Client[]>([])
 const loading = ref(false)
 const searchQuery = ref('')
 const showCreateModal = ref(false)
 const showEditModal = ref(false)
-const submitting = ref(false)
+const saving = ref(false)
 const editingClientId = ref<number | null>(null)
 
-const form = reactive<CreateClientRequest>({
+// Инициализация формы всеми возможными полями из CreateClientRequest
+const form = ref<CreateClientRequest>({
   fullName: '',
-  phoneNumber: '',
-  email: '',
   clientType: 'INDIVIDUAL',
   inn: '',
-  // Поля для физических лиц
+  phoneNumber: '',
+  email: '',
+  // Физ. лица
   passportSeries: '',
   passportNumber: '',
   passportIssuedBy: '',
@@ -265,169 +255,30 @@ const form = reactive<CreateClientRequest>({
   passportDepartmentCode: '',
   registrationAddress: '',
   birthDate: '',
-  // Поля для юридических лиц
+  // Юр. лица
   companyName: '',
   kpp: '',
   ogrn: '',
   legalAddress: '',
   actualAddress: '',
   contactPersonPosition: '',
-  // Банковские реквизиты
+  // Банковские
   bankAccount: '',
   bik: '',
   bankName: ''
 })
 
-const loadClients = async (search?: string) => {
-  loading.value = true
-  try {
-    clients.value = await clientApi.getClients(search)
-  } catch (error) {
-    console.error('Failed to load clients:', error)
-  } finally {
-    loading.value = false
+const getTypeClass = (type: string) => {
+  // Адаптировано под новую дизайн-систему (можно заменить на ваши CSS классы бейджей)
+  return type === 'INDIVIDUAL' ? 'badge badge-info' : 'badge badge-primary'
+}
+
+const getTypeLabel = (type: string) => {
+  const labels: Record<string, string> = {
+    'LEGAL_ENTITY': 'Юр. лицо',
+    'INDIVIDUAL': 'Физ. лицо'
   }
-}
-
-let searchTimeout: ReturnType<typeof setTimeout>
-const debouncedSearch = () => {
-  clearTimeout(searchTimeout)
-  searchTimeout = setTimeout(() => {
-    loadClients(searchQuery.value || undefined)
-  }, 300)
-}
-
-const editClient = (client: Client) => {
-  editingClientId.value = client.id
-  form.fullName = client.fullName
-  form.phoneNumber = client.phoneNumber || ''
-  form.email = client.email || ''
-  form.clientType = client.clientType
-  form.inn = client.inn || ''
-  // Поля для физических лиц
-  form.passportSeries = client.passportSeries || ''
-  form.passportNumber = client.passportNumber || ''
-  form.passportIssuedBy = client.passportIssuedBy || ''
-  form.passportIssueDate = client.passportIssueDate || ''
-  form.passportDepartmentCode = client.passportDepartmentCode || ''
-  form.registrationAddress = client.registrationAddress || ''
-  form.birthDate = client.birthDate || ''
-  // Поля для юридических лиц
-  form.companyName = client.companyName || ''
-  form.kpp = client.kpp || ''
-  form.ogrn = client.ogrn || ''
-  form.legalAddress = client.legalAddress || ''
-  form.actualAddress = client.actualAddress || ''
-  form.contactPersonPosition = client.contactPersonPosition || ''
-  // Банковские реквизиты
-  form.bankAccount = client.bankAccount || ''
-  form.bik = client.bik || ''
-  form.bankName = client.bankName || ''
-  showEditModal.value = true
-}
-
-const submitForm = async () => {
-  submitting.value = true
-  try {
-    if (editingClientId.value) {
-      await clientApi.updateClient(editingClientId.value, form as UpdateClientRequest)
-      closeModal()
-      loadClients(searchQuery.value || undefined)
-    } else {
-      const createdClient = await clientApi.createClient(form)
-      closeModal()
-      loadClients(searchQuery.value || undefined)
-
-      // Проверяем скоринг нового клиента
-      try {
-        // Небольшая задержка, чтобы скоринг успел выполниться на backend
-        await new Promise(resolve => setTimeout(resolve, 500))
-        const scoring = await scoringApi.getLatestScoring(createdClient.id)
-
-        if (scoring.status === 'MANUAL_REVIEW') {
-          const goToScoring = confirm(
-            `⚠️ Клиент "${createdClient.fullName}" требует ручной проверки!\n\n` +
-            `Скоринговый балл: ${scoring.score}\n` +
-            `Статус: Требует проверки менеджером\n\n` +
-            `Перейти на страницу скоринга для проверки?`
-          )
-          if (goToScoring) {
-            router.push('/scoring')
-          }
-        } else if (scoring.status === 'REJECTED') {
-          alert(
-            `❌ Клиент "${createdClient.fullName}" отклонён системой скоринга\n\n` +
-            `Скоринговый балл: ${scoring.score}\n` +
-            `Причина: ${scoring.rejectionReason || 'Недостаточный балл'}`
-          )
-        } else if (scoring.status === 'AUTO_APPROVED') {
-          alert(
-            `✅ Клиент "${createdClient.fullName}" автоматически одобрен!\n\n` +
-            `Скоринговый балл: ${scoring.score}`
-          )
-        }
-      } catch (scoringError) {
-        console.error('Failed to check scoring:', scoringError)
-        // Не показываем ошибку пользователю, так как клиент уже создан
-      }
-    }
-  } catch (error) {
-    console.error('Failed to save client:', error)
-    alert('Ошибка при сохранении клиента')
-  } finally {
-    submitting.value = false
-  }
-}
-
-const deleteClient = async (client: Client) => {
-  if (!confirm(`Удалить клиента "${client.fullName}"?`)) return
-  try {
-    await clientApi.deleteClient(client.id)
-    loadClients(searchQuery.value || undefined)
-  } catch (error) {
-    console.error('Failed to delete client:', error)
-    alert('Ошибка при удалении клиента')
-  }
-}
-
-const closeModal = () => {
-  showCreateModal.value = false
-  showEditModal.value = false
-  editingClientId.value = null
-  Object.assign(form, {
-    fullName: '',
-    phoneNumber: '',
-    email: '',
-    clientType: 'INDIVIDUAL',
-    inn: '',
-    // Поля для физических лиц
-    passportSeries: '',
-    passportNumber: '',
-    passportIssuedBy: '',
-    passportIssueDate: '',
-    passportDepartmentCode: '',
-    registrationAddress: '',
-    birthDate: '',
-    // Поля для юридических лиц
-    companyName: '',
-    kpp: '',
-    ogrn: '',
-    legalAddress: '',
-    actualAddress: '',
-    contactPersonPosition: '',
-    // Банковские реквизиты
-    bankAccount: '',
-    bik: '',
-    bankName: ''
-  })
-}
-
-const clientBadgeClass = (type: string) => {
-  return type === 'INDIVIDUAL' ? 'badge bg-info' : 'badge bg-primary'
-}
-
-const clientTypeLabel = (type: string) => {
-  return type === 'INDIVIDUAL' ? 'Физ. лицо' : 'Юр. лицо'
+  return labels[type] || type
 }
 
 const getClientDisplayName = (client: Client) => {
@@ -437,6 +288,146 @@ const getClientDisplayName = (client: Client) => {
   return client.fullName
 }
 
+async function loadClients(query?: string) {
+  loading.value = true
+  try {
+    clients.value = await clientApi.getClients(query)
+  } catch (error) {
+    console.error('Ошибка загрузки клиентов:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+let searchTimeout: ReturnType<typeof setTimeout>
+function debouncedSearch() {
+  clearTimeout(searchTimeout)
+  searchTimeout = setTimeout(() => {
+    loadClients(searchQuery.value || undefined)
+  }, 300)
+}
+
+function openCreateModal() {
+  showCreateModal.value = true
+  showEditModal.value = false
+  editingClientId.value = null
+  resetForm()
+}
+
+function editClient(client: Client) {
+  showEditModal.value = true
+  showCreateModal.value = false
+  editingClientId.value = client.id
+  
+  // Заполняем форму всеми полями, обрабатывая возможные null
+  form.value = {
+    fullName: client.fullName,
+    clientType: client.clientType,
+    inn: client.inn || '',
+    phoneNumber: client.phoneNumber || '',
+    email: client.email || '',
+    passportSeries: client.passportSeries || '',
+    passportNumber: client.passportNumber || '',
+    passportIssuedBy: client.passportIssuedBy || '',
+    passportIssueDate: client.passportIssueDate || '',
+    passportDepartmentCode: client.passportDepartmentCode || '',
+    registrationAddress: client.registrationAddress || '',
+    birthDate: client.birthDate || '',
+    companyName: client.companyName || '',
+    kpp: client.kpp || '',
+    ogrn: client.ogrn || '',
+    legalAddress: client.legalAddress || '',
+    actualAddress: client.actualAddress || '',
+    contactPersonPosition: client.contactPersonPosition || '',
+    bankAccount: client.bankAccount || '',
+    bik: client.bik || '',
+    bankName: client.bankName || ''
+  }
+}
+
+async function submitForm() {
+  saving.value = true
+  try {
+    if (editingClientId.value) {
+      await clientApi.updateClient(editingClientId.value, form.value as UpdateClientRequest)
+    } else {
+      const createdClient = await clientApi.createClient(form.value)
+      
+      // ВОССТАНОВЛЕНО: Проверка скоринга после создания
+      try {
+        await new Promise(resolve => setTimeout(resolve, 500)) // Небольшая задержка для бэкенда
+        const scoring = await scoringApi.getLatestScoring(createdClient.id)
+        
+        if (scoring.status === 'MANUAL_REVIEW') {
+          alert(`⚠️ Клиент "${createdClient.fullName}" требует ручной проверки!\nСкоринговый балл: ${scoring.score}\nСтатус: Требует проверки менеджером`)
+        } else if (scoring.status === 'REJECTED') {
+          alert(`❌ Клиент "${createdClient.fullName}" отклонён системой скоринга.\nСкоринговый балл: ${scoring.score}\nПричина: ${scoring.rejectionReason || 'Недостаточный балл'}`)
+        } else if (scoring.status === 'AUTO_APPROVED') {
+          alert(`✅ Клиент "${createdClient.fullName}" автоматически одобрен!\nСкоринговый балл: ${scoring.score}`)
+        }
+      } catch (scoringError) {
+        console.error('Failed to check scoring:', scoringError)
+      }
+    }
+    
+    closeModal()
+    await loadClients(searchQuery.value || undefined)
+  } catch (error) {
+    console.error('Ошибка сохранения клиента:', error)
+    alert('Ошибка при сохранении клиента. Проверьте корректность ИНН и банковских реквизитов.')
+  } finally {
+    saving.value = false
+  }
+}
+
+async function deleteClient(client: Client) {
+  if (!confirm(`Удалить клиента "${getClientDisplayName(client)}"?`)) return
+  try {
+    await clientApi.deleteClient(client.id)
+    await loadClients(searchQuery.value || undefined)
+  } catch (error) {
+    console.error('Ошибка удаления клиента:', error)
+    alert('Ошибка при удалении клиента')
+  }
+}
+
+function closeModal() {
+  showCreateModal.value = false
+  showEditModal.value = false
+  editingClientId.value = null
+  resetForm()
+}
+
+function resetForm() {
+  form.value = {
+    fullName: '',
+    clientType: 'INDIVIDUAL',
+    inn: '',
+    phoneNumber: '',
+    email: '',
+    passportSeries: '',
+    passportNumber: '',
+    passportIssuedBy: '',
+    passportIssueDate: '',
+    passportDepartmentCode: '',
+    registrationAddress: '',
+    birthDate: '',
+    companyName: '',
+    kpp: '',
+    ogrn: '',
+    legalAddress: '',
+    actualAddress: '',
+    contactPersonPosition: '',
+    bankAccount: '',
+    bik: '',
+    bankName: ''
+  }
+}
+
+function viewClient(id: number) {
+  router.push(`/clients/${id}`)
+}
+
 onMounted(() => {
   loadClients()
 })
@@ -444,10 +435,352 @@ onMounted(() => {
 
 <style scoped>
 .clients-page {
-  padding: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--spacing-5) var(--spacing-4);
 }
 
-.modal {
-  background-color: rgba(0, 0, 0, 0.5);
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-5);
+}
+
+.page-header h1 {
+  font-size: var(--font-size-3xl);
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-sm, 4px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity var(--transition-base);
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.search-bar {
+  margin-bottom: var(--spacing-4);
+}
+
+.search-bar .input {
+  max-width: 400px;
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-6);
+}
+
+.table-container {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--spacing-3);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table th {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-background);
+}
+
+.clickable-row {
+  cursor: pointer;
+  transition: background var(--transition-base);
+}
+
+.clickable-row:hover {
+  background: var(--color-background);
+}
+
+.link {
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-accent-hover, var(--color-accent));
+  text-decoration: underline;
+}
+
+.actions-cell {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+}
+
+.btn-icon {
+  padding: var(--spacing-1);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 4px);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon:hover {
+  color: var(--color-accent);
+  border-color: var(--color-border);
+  background: var(--color-background);
+}
+
+.btn-icon-danger:hover {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.text-end {
+  text-align: right;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-8);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  text-align: center;
+}
+
+.empty-state svg {
+  color: var(--color-border-strong, var(--color-border));
+}
+
+.empty-state p {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* Бейджи */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-primary { background: #dbeafe; color: #1e40af; }
+.badge-info { background: #e0f2fe; color: #075985; }
+
+/* Модальное окно */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-4);
+}
+
+.modal-content {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  max-width: 700px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-4);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  z-index: 10;
+  border-radius: var(--radius-md, 8px) var(--radius-md, 8px) 0 0;
+}
+
+.modal-header h2 {
+  font-size: var(--font-size-xl);
+  margin: 0;
+  font-weight: 600;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm, 4px);
+  transition: all var(--transition-base);
+}
+
+.btn-close:hover {
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+.modal-body {
+  padding: var(--spacing-4);
+  overflow-y: auto;
+}
+
+.form-section-title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: var(--spacing-4) 0 var(--spacing-3) 0;
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.form-section-title:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.form-group {
+  margin-bottom: var(--spacing-3);
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  margin-bottom: var(--spacing-1);
+  color: var(--color-text);
+}
+
+.input, select.input {
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  transition: border-color var(--transition-base);
+}
+
+.input:focus, select.input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-3);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-top: 1px solid var(--color-border);
+  position: sticky;
+  bottom: 0;
+  background: var(--color-surface);
+  border-radius: 0 0 var(--radius-md, 8px) var(--radius-md, 8px);
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-sm, 4px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.btn-secondary:hover {
+  background: var(--color-background);
+}
+
+@media (max-width: 768px) {
+  .clients-page {
+    padding: var(--spacing-4) var(--spacing-3);
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-3);
+  }
+
+  .page-header h1 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .search-bar .input {
+    max-width: none;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .modal-content {
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  
+  .modal-header, .modal-footer {
+    border-radius: 0;
+  }
 }
 </style>

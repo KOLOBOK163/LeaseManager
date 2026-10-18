@@ -1,96 +1,102 @@
 <template>
-  <div class="auth-container">
-    <div class="auth-card">
-      <h2 class="auth-title">Регистрация</h2>
-      
-      <form @submit.prevent="handleSubmit">
-        <div class="mb-3">
-          <label for="fullName" class="form-label">Полное имя</label>
+  <div class="auth-page">
+    <div class="auth-container">
+      <header class="auth-header">
+        <h1>Регистрация</h1>
+        <p>Создайте аккаунт клиента</p>
+      </header>
+
+      <form @submit.prevent="handleSubmit" class="auth-form">
+        <div class="form-group">
+          <label for="fullName">Полное имя</label>
           <input
             type="text"
-            class="form-control"
             id="fullName"
             v-model="form.fullName"
-            placeholder="Иван Иванов"
+            class="input"
+            placeholder="Иванов Иван Иванович"
             required
           />
         </div>
 
-        <div class="mb-3">
-          <label for="phoneNumber" class="form-label">Телефон</label>
+        <div class="form-group">
+          <label for="phoneNumber">Телефон</label>
           <input
             type="tel"
-            class="form-control"
             id="phoneNumber"
             v-model="form.phoneNumber"
+            class="input"
             placeholder="+7 (999) 123-45-67"
             required
           />
         </div>
 
-        <div class="mb-3">
-          <label for="username" class="form-label">Имя пользователя</label>
+        <div class="form-group">
+          <label for="username">Имя пользователя</label>
           <input
             type="text"
-            class="form-control"
             id="username"
             v-model="form.username"
-            placeholder="Введите имя пользователя"
+            class="input"
+            placeholder="ivanov_ivan (минимум 3 символа)"
             required
             minlength="3"
+            autocomplete="username"
           />
         </div>
 
-        <div class="mb-3">
-          <label for="email" class="form-label">Email</label>
+        <div class="form-group">
+          <label for="email">Email</label>
           <input
             type="email"
-            class="form-control"
             id="email"
             v-model="form.email"
-            placeholder="example@mail.com"
+            class="input"
+            placeholder="ivanov@example.com"
             required
+            autocomplete="email"
           />
         </div>
 
-        <div class="mb-3">
-          <label for="password" class="form-label">Пароль</label>
+        <div class="form-group">
+          <label for="password">Пароль</label>
           <input
             type="password"
-            class="form-control"
             id="password"
             v-model="form.password"
+            class="input"
             placeholder="Минимум 6 символов"
             required
             minlength="6"
+            autocomplete="new-password"
           />
         </div>
 
-        <div class="mb-3">
-          <label for="confirmPassword" class="form-label">Подтверждение пароля</label>
+        <div class="form-group">
+          <label for="confirmPassword">Подтверждение пароля</label>
           <input
             type="password"
-            class="form-control"
             id="confirmPassword"
             v-model="form.confirmPassword"
+            class="input"
             placeholder="Повторите пароль"
             required
+            autocomplete="new-password"
           />
         </div>
 
-        <div v-if="error" class="alert alert-danger" role="alert">
+        <div v-if="error" class="error-message">
           {{ error }}
         </div>
 
-        <button type="submit" class="btn btn-success w-100" :disabled="isLoading">
-          <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-          {{ isLoading ? 'Регистрация...' : 'Зарегистрироваться' }}
+        <button type="submit" class="btn btn-primary" :disabled="isLoading">
+          {{ isLoading ? 'Создание аккаунта...' : 'Зарегистрироваться' }}
         </button>
       </form>
 
-      <div class="auth-footer">
-        <p>Уже есть аккаунт? <router-link to="/login">Войти</router-link></p>
-      </div>
+      <footer class="auth-footer">
+        <p>Уже есть аккаунт? <router-link to="/login" class="link">Войти</router-link></p>
+      </footer>
     </div>
   </div>
 </template>
@@ -157,43 +163,113 @@ const handleSubmit = async () => {
 </script>
 
 <style scoped>
-.auth-container {
+.auth-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: var(--spacing-4);
+  background: var(--color-background);
 }
 
-.auth-card {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  padding: 2.5rem;
+.auth-container {
   width: 100%;
   max-width: 400px;
 }
 
-.auth-title {
+.auth-header {
+  margin-bottom: var(--spacing-5);
   text-align: center;
-  margin-bottom: 2rem;
-  color: #333;
-  font-weight: 600;
+}
+
+.auth-header h1 {
+  font-size: var(--font-size-3xl);
+  margin-bottom: var(--spacing-1);
+}
+
+.auth-header p {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.auth-form {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--spacing-4);
+}
+
+.form-group {
+  margin-bottom: var(--spacing-3);
+}
+
+.form-group:last-of-type {
+  margin-bottom: var(--spacing-4);
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: var(--spacing-1);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.error-message {
+  padding: var(--spacing-2) var(--spacing-3);
+  margin-bottom: var(--spacing-3);
+  background: #fee2e2;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  border-left: 3px solid var(--color-error);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  font-weight: 500;
+  transition: background var(--transition-base);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .auth-footer {
-  margin-top: 1.5rem;
+  margin-top: var(--spacing-3);
   text-align: center;
-  color: #666;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
-.auth-footer a {
-  color: #198754;
-  text-decoration: none;
+.link {
+  color: var(--color-accent);
   font-weight: 500;
+  transition: color var(--transition-base);
 }
 
-.auth-footer a:hover {
-  text-decoration: underline;
+.link:hover {
+  color: var(--color-accent-hover);
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: var(--spacing-3);
+  }
+
+  .auth-header h1 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .auth-form {
+    padding: var(--spacing-3);
+  }
 }
 </style>

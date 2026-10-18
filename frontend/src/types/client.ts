@@ -1,13 +1,15 @@
 import api from '../api/axios'
 
+export type ClientType = 'INDIVIDUAL' | 'LEGAL_ENTITY'
+
 export interface Client {
   id: number
   fullName: string
-  phoneNumber: string
-  email: string
-  clientType: 'INDIVIDUAL' | 'LEGAL_ENTITY'
-  inn: string
-
+  phoneNumber?: string
+  email?: string
+  clientType: ClientType
+  inn?: string
+  
   // Поля для физических лиц
   passportSeries?: string
   passportNumber?: string
@@ -16,7 +18,7 @@ export interface Client {
   passportDepartmentCode?: string
   registrationAddress?: string
   birthDate?: string
-
+  
   // Поля для юридических лиц
   companyName?: string
   kpp?: string
@@ -24,40 +26,23 @@ export interface Client {
   legalAddress?: string
   actualAddress?: string
   contactPersonPosition?: string
-
+  
   // Банковские реквизиты
   bankAccount?: string
   bik?: string
   bankName?: string
-
+  
   createdDate: string
-  updatedDate: string
-  contracts?: Contract[]
-}
-
-export interface Contract {
-  id: number
-  contractNumber: string
-  clientId: number
-  clientName: string
-  equipmentId: number
-  equipmentName: string
-  startDate: string
-  endDate: string
-  totalAmount: number
-  interestRate: number
-  paymentPeriodMonths: number
-  status: 'DRAFT' | 'ACTIVE' | 'SUSPENDED' | 'CLOSED' | 'CANCELLED'
-  description: string
+  updatedDate?: string
 }
 
 export interface CreateClientRequest {
   fullName: string
-  phoneNumber: string
-  email: string
-  clientType: 'INDIVIDUAL' | 'LEGAL_ENTITY'
+  clientType: ClientType
   inn?: string
-
+  phoneNumber?: string
+  email?: string
+  
   // Поля для физических лиц
   passportSeries?: string
   passportNumber?: string
@@ -66,7 +51,7 @@ export interface CreateClientRequest {
   passportDepartmentCode?: string
   registrationAddress?: string
   birthDate?: string
-
+  
   // Поля для юридических лиц
   companyName?: string
   kpp?: string
@@ -74,20 +59,21 @@ export interface CreateClientRequest {
   legalAddress?: string
   actualAddress?: string
   contactPersonPosition?: string
-
+  
   // Банковские реквизиты
   bankAccount?: string
   bik?: string
   bankName?: string
 }
 
+// Единый интерфейс для обновления (соответствует Java UpdateClientRequest)
 export interface UpdateClientRequest {
   fullName: string
-  phoneNumber: string
-  email: string
-  clientType: 'INDIVIDUAL' | 'LEGAL_ENTITY'
+  clientType: ClientType
+  phoneNumber?: string
+  email?: string
   inn?: string
-
+  
   // Поля для физических лиц
   passportSeries?: string
   passportNumber?: string
@@ -96,7 +82,7 @@ export interface UpdateClientRequest {
   passportDepartmentCode?: string
   registrationAddress?: string
   birthDate?: string
-
+  
   // Поля для юридических лиц
   companyName?: string
   kpp?: string
@@ -104,7 +90,7 @@ export interface UpdateClientRequest {
   legalAddress?: string
   actualAddress?: string
   contactPersonPosition?: string
-
+  
   // Банковские реквизиты
   bankAccount?: string
   bik?: string
