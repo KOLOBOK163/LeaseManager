@@ -1,440 +1,330 @@
 <template>
   <div class="equipment-page">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2>Оборудование</h2>
-      <button class="btn btn-primary" @click="showCreateModal = true">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
+    <header class="page-header">
+      <h1>Оборудование</h1>
+      <button @click="openCreateModal" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
           <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
         </svg>
         Добавить оборудование
       </button>
-    </div>
+    </header>
 
-    <!-- Фильтр по статусу и поиск -->
-    <div class="card mb-4">
-      <div class="card-body">
-        <div class="row g-3 align-items-center">
-          <div class="col-auto">
-            <label class="col-form-label">Поиск:</label>
-          </div>
-          <div class="col-md-4">
-            <input
-              type="text"
-              class="form-control"
-              v-model="searchQuery"
-              placeholder="Поиск по названию, модели, производителю..."
-            />
-          </div>
-          <div class="col-auto">
-            <label class="col-form-label">Статус:</label>
-          </div>
-          <div class="col-auto">
-            <select class="form-select" v-model="selectedStatus" @change="loadEquipment">
-              <option value="">Все статусы</option>
-              <option value="AVAILABLE">Доступно</option>
-              <option value="LEASED">В лизинге</option>
-              <option value="MAINTENANCE">На обслуживании</option>
-              <option value="SOLD">Продано</option>
-              <option value="WRITE_OFF">Списано</option>
-            </select>
-          </div>
-          <div class="col-auto ms-auto">
-            <span class="text-muted">Найдено: {{ filteredEquipment.length }} из {{ equipment.length }}</span>
-          </div>
-        </div>
+    <div class="filters-bar">
+      <div class="search-group">
+        <!-- Убрали @input="debouncedSearch", так как фильтрация теперь реактивная и мгновенная -->
+        <input
+          type="search"
+          v-model="searchQuery"
+          placeholder="Поиск по названию, модели, производителю, категории..."
+          class="input"
+        />
+      </div>
+      <div class="filter-group">
+        <select v-model="selectedStatus" @change="loadEquipment" class="input">
+          <option value="">Все статусы</option>
+          <option value="AVAILABLE">Доступно</option>
+          <option value="LEASED">В лизинге</option>
+          <option value="MAINTENANCE">На обслуживании</option>
+          <option value="SOLD">Продано</option>
+          <option value="WRITE_OFF">Списано</option>
+        </select>
+        <!-- Исправлен счетчик -->
+        <span class="counter">Найдено: {{ filteredEquipment.length }}</span>
       </div>
     </div>
 
-    <!-- Таблица оборудования -->
-    <div class="card">
-      <div class="card-body">
-        <div v-if="loading" class="text-center py-5">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Загрузка...</span>
-          </div>
-        </div>
-        <div v-else-if="filteredEquipment.length === 0" class="text-center py-5 text-muted">
-          Оборудование не найдено
-        </div>
-        <table v-else class="table table-hover">
-          <thead>
-            <tr>
-              <th>Название</th>
-              <th>Тип</th>
-              <th>Категория</th>
-              <th>Модель</th>
-              <th>Производитель</th>
-              <th>Цена</th>
-              <th>Статус</th>
-              <th class="text-end">Действия</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in filteredEquipment" :key="item.id">
-              <td><strong>{{ item.name }}</strong></td>
-              <td>{{ equipmentTypeLabel(item.equipmentType) }}</td>
-              <td>{{ item.categoryName }}</td>
-              <td>{{ item.model || '—' }}</td>
-              <td>{{ item.manufacturer || '—' }}</td>
-              <td>{{ formatMoney(item.price) }}</td>
-              <td>
-                <span :class="statusBadgeClass(item.status)">
-                  {{ statusLabel(item.status) }}
-                </span>
-              </td>
-              <td class="text-end">
-                <div class="btn-group btn-group-sm">
-                  <button class="btn btn-outline-primary" @click="goToDetail(item)" title="Подробно">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
-                      <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
-                    </svg>
-                  </button>
-                  <button class="btn btn-outline-secondary" @click="editEquipment(item)" title="Редактировать">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
-                    </svg>
-                  </button>
-                  <button class="btn btn-outline-danger" @click="deleteEquipment(item)" title="Удалить">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
-                      <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
-                    </svg>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div v-if="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Исправлено условие и цикл на filteredEquipment -->
+    <div v-else-if="filteredEquipment.length > 0" class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Название</th>
+            <th>Модель</th>
+            <th>Производитель</th>
+            <th>Категория</th>
+            <th>Статус</th>
+            <th>Цена</th>
+            <th class="text-end">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in filteredEquipment" :key="item.id">
+            <td>
+              <router-link :to="`/equipment/${item.id}`" class="link">
+                {{ item.name }}
+              </router-link>
+            </td>
+            <td>{{ item.model || '—' }}</td>
+            <td>{{ item.manufacturer || '—' }}</td>
+            <td>{{ item.categoryName || '—' }}</td>
+            <td>
+              <span :class="getStatusClass(item.status)">
+                {{ getStatusLabel(item.status) }}
+              </span>
+            </td>
+            <td>{{ formatCurrency(item.price) }}</td>
+            <td class="text-end actions-cell">
+              <button @click="editEquipment(item)" class="btn-icon" title="Редактировать">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
+                </svg>
+              </button>
+              <button @click="deleteEquipment(item)" class="btn-icon btn-icon-danger" title="Удалить">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                  <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-else class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+      <p>Оборудование не найдено</p>
     </div>
 
     <!-- Модальное окно создания/редактирования -->
-    <div v-if="showCreateModal || showEditModal" class="modal fade show d-block" tabindex="-1">
-      <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">{{ showCreateModal ? 'Новое оборудование' : 'Редактирование оборудования' }}</h5>
-            <button type="button" class="btn-close" @click="closeModal"></button>
-          </div>
-          <div class="modal-body">
-            <form @submit.prevent="submitForm">
-              <h6 class="mb-3">Основная информация</h6>
-              <div class="row g-3 mb-4">
-                <div class="col-md-6">
-                  <label class="form-label">Название *</label>
-                  <input type="text" class="form-control" v-model="form.name" required />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Категория *</label>
-                  <select class="form-select" v-model="form.categoryId" required>
-                    <option value="" disabled>Выберите категорию</option>
-                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Цена *</label>
-                  <input type="number" step="0.01" class="form-control" v-model="form.price" required />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Статус</label>
-                  <select class="form-select" v-model="form.status">
-                    <option value="AVAILABLE">Доступно</option>
-                    <option value="LEASED">В лизинге</option>
-                    <option value="MAINTENANCE">На обслуживании</option>
-                    <option value="SOLD">Продано</option>
-                    <option value="WRITE_OFF">Списано</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Модель</label>
-                  <input type="text" class="form-control" v-model="form.model" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Производитель</label>
-                  <input type="text" class="form-control" v-model="form.manufacturer" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Серийный номер</label>
-                  <input type="text" class="form-control" v-model="form.serialNumber" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Год производства</label>
-                  <input type="number" class="form-control" v-model.number="form.yearOfManufacture" />
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Описание</label>
-                  <textarea class="form-control" v-model="form.description" rows="3"></textarea>
-                </div>
-              </div>
-
-              <h6 class="mb-3">Характеристики торгового оборудования</h6>
-              <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                  <label class="form-label">Тип оборудования</label>
-                  <select class="form-select" v-model="form.equipmentType">
-                    <option value="">Не указан</option>
-                    <option value="REFRIGERATOR">Холодильник</option>
-                    <option value="FREEZER">Морозильник</option>
-                    <option value="SHOWCASE">Витрина</option>
-                    <option value="CASH_REGISTER">Кассовый аппарат</option>
-                    <option value="SCALE">Весы</option>
-                    <option value="SHELVING">Стеллажи</option>
-                    <option value="COOLER">Охладитель</option>
-                    <option value="HEAT_DISPLAY">Тепловая витрина</option>
-                    <option value="SLICER">Слайсер</option>
-                    <option value="PACKAGING_MACHINE">Упаковочная машина</option>
-                    <option value="TERMINAL">Платёжный терминал</option>
-                    <option value="SCANNER">Сканер штрих-кодов</option>
-                    <option value="OTHER">Другое</option>
-                  </select>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Габариты (Д×Ш×В, см)</label>
-                  <input type="text" class="form-control" v-model="form.dimensions" placeholder="1200x750x2000" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Вес (кг)</label>
-                  <input type="number" step="0.01" class="form-control" v-model.number="form.weight" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Потребляемая мощность (кВт)</label>
-                  <input type="number" step="0.001" class="form-control" v-model.number="form.powerConsumption" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Напряжение (В)</label>
-                  <input type="number" class="form-control" v-model.number="form.voltage" placeholder="220" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Энергокласс</label>
-                  <input type="text" class="form-control" v-model="form.energyClass" placeholder="A++" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Мин. температура (°C)</label>
-                  <input type="number" class="form-control" v-model.number="form.minTemperature" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Макс. температура (°C)</label>
-                  <input type="number" class="form-control" v-model.number="form.maxTemperature" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Объём (л)</label>
-                  <input type="number" step="0.01" class="form-control" v-model.number="form.volume" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Материал корпуса</label>
-                  <input type="text" class="form-control" v-model="form.bodyMaterial" placeholder="нержавеющая сталь" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Страна производства</label>
-                  <input type="text" class="form-control" v-model="form.countryOfOrigin" />
-                </div>
-              </div>
-
-              <h6 class="mb-3">Установка и обслуживание</h6>
-              <div class="row g-3">
-                <div class="col-md-8">
-                  <label class="form-label">Адрес установки</label>
-                  <input type="text" class="form-control" v-model="form.installationAddress" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Дата установки</label>
-                  <input type="date" class="form-control" v-model="form.installationDate" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Гарантийный срок (мес.)</label>
-                  <input type="number" class="form-control" v-model.number="form.warrantyMonths" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Дата последнего ТО</label>
-                  <input type="date" class="form-control" v-model="form.lastMaintenanceDate" />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">Дата следующего ТО</label>
-                  <input type="date" class="form-control" v-model="form.nextMaintenanceDate" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Сервисный контракт №</label>
-                  <input type="text" class="form-control" v-model="form.serviceContractNumber" />
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Примечание по обслуживанию</label>
-                  <textarea class="form-control" v-model="form.maintenanceNotes" rows="2"></textarea>
-                </div>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="closeModal">Отмена</button>
-            <button type="button" class="btn btn-primary" @click="submitForm" :disabled="submitting">
-              {{ submitting ? 'Сохранение...' : 'Сохранить' }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div v-if="showCreateModal || showEditModal" class="modal-backdrop fade show"></div>
-
-    <!-- Модальное окно просмотра деталей оборудования -->
-    <div v-if="showDetailsModal" class="modal fade show d-block" tabindex="-1">
-      <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Оборудование: {{ selectedEquipment?.name }}</h5>
-            <button type="button" class="btn-close" @click="showDetailsModal = false"></button>
-          </div>
-          <div class="modal-body">
-            <div v-if="selectedEquipment">
-              <h6 class="mb-3">Основная информация</h6>
-              <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Название</label>
-                  <p><strong>{{ selectedEquipment.name }}</strong></p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Категория</label>
-                  <p>{{ selectedEquipment.categoryName }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Цена</label>
-                  <p>{{ formatMoney(selectedEquipment.price) }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Статус</label>
-                  <p><span :class="statusBadgeClass(selectedEquipment.status)">{{ statusLabel(selectedEquipment.status) }}</span></p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Модель</label>
-                  <p>{{ selectedEquipment.model || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Производитель</label>
-                  <p>{{ selectedEquipment.manufacturer || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Серийный номер</label>
-                  <p>{{ selectedEquipment.serialNumber || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Год производства</label>
-                  <p>{{ selectedEquipment.yearOfManufacture || '—' }}</p>
-                </div>
-                <div class="col-12">
-                  <label class="form-label text-muted">Описание</label>
-                  <p>{{ selectedEquipment.description || '—' }}</p>
-                </div>
-              </div>
-
-              <h6 class="mb-3">Характеристики торгового оборудования</h6>
-              <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Тип оборудования</label>
-                  <p>{{ equipmentTypeLabel(selectedEquipment.equipmentType) }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Габариты (Д×Ш×В, см)</label>
-                  <p>{{ selectedEquipment.dimensions || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Вес (кг)</label>
-                  <p>{{ selectedEquipment.weight || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Потребляемая мощность (кВт)</label>
-                  <p>{{ selectedEquipment.powerConsumption || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Напряжение (В)</label>
-                  <p>{{ selectedEquipment.voltage || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Энергокласс</label>
-                  <p>{{ selectedEquipment.energyClass || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Мин. температура (°C)</label>
-                  <p>{{ selectedEquipment.minTemperature !== null && selectedEquipment.minTemperature !== undefined ? selectedEquipment.minTemperature + '°C' : '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Макс. температура (°C)</label>
-                  <p>{{ selectedEquipment.maxTemperature !== null && selectedEquipment.maxTemperature !== undefined ? selectedEquipment.maxTemperature + '°C' : '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Объём (л)</label>
-                  <p>{{ selectedEquipment.volume || '—' }}</p>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label text-muted">Материал корпуса</label>
-                  <p>{{ selectedEquipment.bodyMaterial || '—' }}</p>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label text-muted">Страна производства</label>
-                  <p>{{ selectedEquipment.countryOfOrigin || '—' }}</p>
-                </div>
-              </div>
-
-              <h6 class="mb-3">Установка и обслуживание</h6>
-              <div class="row g-3">
-                <div class="col-md-8">
-                  <label class="form-label text-muted">Адрес установки</label>
-                  <p>{{ selectedEquipment.installationAddress || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Дата установки</label>
-                  <p>{{ selectedEquipment.installationDate || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Гарантийный срок (мес.)</label>
-                  <p>{{ selectedEquipment.warrantyMonths || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Дата последнего ТО</label>
-                  <p>{{ selectedEquipment.lastMaintenanceDate || '—' }}</p>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label text-muted">Дата следующего ТО</label>
-                  <p>{{ selectedEquipment.nextMaintenanceDate || '—' }}</p>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label text-muted">Сервисный контракт №</label>
-                  <p>{{ selectedEquipment.serviceContractNumber || '—' }}</p>
-                </div>
-                <div class="col-12">
-                  <label class="form-label text-muted">Примечание по обслуживанию</label>
-                  <p>{{ selectedEquipment.maintenanceNotes || '—' }}</p>
-                </div>
-              </div>
+    <div v-if="showCreateModal || showEditModal" class="modal-overlay" @click="closeModal">
+      <div class="modal-content modal-lg" @click.stop>
+        <header class="modal-header">
+          <h2>{{ showCreateModal ? 'Новое оборудование' : 'Редактирование оборудования' }}</h2>
+          <button @click="closeModal" class="btn-close">&times;</button>
+        </header>
+        <form @submit.prevent="submitForm" class="modal-body">
+          <h3 class="form-section-title">Основная информация</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Название *</label>
+              <input id="name" v-model="form.name" type="text" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="categoryId">Категория *</label>
+              <select id="categoryId" v-model="form.categoryId" class="input" required>
+                <option value="" disabled>Выберите категорию</option>
+                <option v-for="cat in categories" :key="cat.id" :value="cat.id">
+                  {{ cat.name }}
+                </option>
+              </select>
             </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="showDetailsModal = false">Закрыть</button>
-            <button type="button" class="btn btn-primary" @click="editEquipment(selectedEquipment!); showDetailsModal = false">Редактировать</button>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="model">Модель</label>
+              <input id="model" v-model="form.model" type="text" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="manufacturer">Производитель</label>
+              <input id="manufacturer" v-model="form.manufacturer" type="text" class="input" />
+            </div>
           </div>
-        </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="price">Цена (₽) *</label>
+              <input id="price" v-model.number="form.price" type="number" step="0.01" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="status">Статус</label>
+              <select id="status" v-model="form.status" class="input">
+                <option value="AVAILABLE">Доступно</option>
+                <option value="LEASED">В лизинге</option>
+                <option value="MAINTENANCE">На обслуживании</option>
+                <option value="SOLD">Продано</option>
+                <option value="WRITE_OFF">Списано</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="serialNumber">Серийный номер</label>
+            <input id="serialNumber" v-model="form.serialNumber" type="text" class="input" />
+          </div>
+
+          <div class="form-group">
+            <label for="description">Описание</label>
+            <textarea id="description" v-model="form.description" class="input" rows="3"></textarea>
+          </div>
+
+          <h3 class="form-section-title">Торговые характеристики</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="equipmentType">Тип оборудования</label>
+              <select id="equipmentType" v-model="form.equipmentType" class="input">
+                <option value="">Не указан</option>
+                <option value="REFRIGERATOR">Холодильник</option>
+                <option value="FREEZER">Морозильник</option>
+                <option value="SHOWCASE">Витрина</option>
+                <option value="CASH_REGISTER">Кассовый аппарат</option>
+                <option value="SCALE">Весы</option>
+                <option value="SHELVING">Стеллажи</option>
+                <option value="COOLER">Охладитель</option>
+                <option value="HEAT_DISPLAY">Тепловая витрина</option>
+                <option value="SLICER">Слайсер</option>
+                <option value="PACKAGING_MACHINE">Упаковочная машина</option>
+                <option value="TERMINAL">Платёжный терминал</option>
+                <option value="SCANNER">Сканер штрих-кодов</option>
+                <option value="OTHER">Другое</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dimensions">Габариты (Д×Ш×В, см)</label>
+              <input id="dimensions" v-model="form.dimensions" type="text" class="input" placeholder="1200x700x1800" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="weight">Вес (кг)</label>
+              <input id="weight" v-model.number="form.weight" type="number" step="0.01" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="volume">Объём (л)</label>
+              <input id="volume" v-model.number="form.volume" type="number" step="0.01" class="input" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="powerConsumption">Потребляемая мощность (кВт)</label>
+              <input id="powerConsumption" v-model.number="form.powerConsumption" type="number" step="0.001" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="voltage">Напряжение (В)</label>
+              <input id="voltage" v-model.number="form.voltage" type="number" class="input" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="minTemperature">Мин. температура (°C)</label>
+              <input id="minTemperature" v-model.number="form.minTemperature" type="number" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="maxTemperature">Макс. температура (°C)</label>
+              <input id="maxTemperature" v-model.number="form.maxTemperature" type="number" class="input" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="energyClass">Класс энергоэффективности</label>
+              <input id="energyClass" v-model="form.energyClass" type="text" class="input" placeholder="A++" />
+            </div>
+            <div class="form-group">
+              <label for="bodyMaterial">Материал корпуса</label>
+              <input id="bodyMaterial" v-model="form.bodyMaterial" type="text" class="input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="countryOfOrigin">Страна производства</label>
+            <input id="countryOfOrigin" v-model="form.countryOfOrigin" type="text" class="input" />
+          </div>
+
+          <h3 class="form-section-title">Установка и обслуживание</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="installationAddress">Адрес установки</label>
+              <input id="installationAddress" v-model="form.installationAddress" type="text" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="installationDate">Дата установки</label>
+              <input id="installationDate" v-model="form.installationDate" type="date" class="input" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="warrantyMonths">Гарантийный срок (мес.)</label>
+              <input id="warrantyMonths" v-model.number="form.warrantyMonths" type="number" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="serviceContractNumber">Сервисный контракт №</label>
+              <input id="serviceContractNumber" v-model="form.serviceContractNumber" type="text" class="input" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="lastMaintenanceDate">Дата последнего ТО</label>
+              <input id="lastMaintenanceDate" v-model="form.lastMaintenanceDate" type="date" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="nextMaintenanceDate">Дата следующего ТО</label>
+              <input id="nextMaintenanceDate" v-model="form.nextMaintenanceDate" type="date" class="input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="maintenanceNotes">Примечания по обслуживанию</label>
+            <textarea id="maintenanceNotes" v-model="form.maintenanceNotes" class="input" rows="2"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
+            <button type="submit" class="btn btn-primary" :disabled="saving">
+              {{ saving ? 'Сохранение...' : 'Сохранить' }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
-    <div v-if="showDetailsModal" class="modal-backdrop fade show"></div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { equipmentApi, type Equipment, type CreateEquipmentRequest, type UpdateEquipmentRequest, type EquipmentStatus, type EquipmentType, type Category } from '@/types/equipment'
+import { equipmentApi, type Equipment, type CreateEquipmentRequest, type UpdateEquipmentRequest, type Category } from '@/types/equipment'
 
 const router = useRouter()
-
 const equipment = ref<Equipment[]>([])
 const categories = ref<Category[]>([])
 const loading = ref(false)
-const selectedStatus = ref('')
+const saving = ref(false)
 const searchQuery = ref('')
+const selectedStatus = ref('')
 const showCreateModal = ref(false)
 const showEditModal = ref(false)
-const showDetailsModal = ref(false)
-const submitting = ref(false)
 const editingEquipmentId = ref<number | null>(null)
-const selectedEquipment = ref<Equipment | null>(null)
+
+// ✅ ИСПРАВЛЕНО: Умная фильтрация на стороне клиента
+const filteredEquipment = computed(() => {
+  let result = equipment.value
+
+  // 1. Сначала фильтруем по статусу, если он выбран
+  if (selectedStatus.value) {
+    result = result.filter(item => item.status === selectedStatus.value)
+  }
+
+  // 2. Затем фильтруем по поисковому запросу
+  if (searchQuery.value.trim()) {
+    const query = searchQuery.value.toLowerCase()
+    result = result.filter(item =>
+      item.name.toLowerCase().includes(query) ||
+      (item.model && item.model.toLowerCase().includes(query)) ||
+      (item.manufacturer && item.manufacturer.toLowerCase().includes(query)) ||
+      (item.categoryName && item.categoryName.toLowerCase().includes(query)) // Добавили поиск по категории
+    )
+  }
+
+  return result
+})
 
 const form = reactive<CreateEquipmentRequest>({
   name: '',
@@ -446,8 +336,6 @@ const form = reactive<CreateEquipmentRequest>({
   yearOfManufacture: undefined,
   status: 'AVAILABLE',
   description: '',
-
-  // Характеристики торгового оборудования
   equipmentType: undefined,
   dimensions: '',
   weight: undefined,
@@ -468,29 +356,43 @@ const form = reactive<CreateEquipmentRequest>({
   maintenanceNotes: ''
 })
 
-// Вычисляемое свойство для фильтрации оборудования по поисковому запросу
-const filteredEquipment = computed(() => {
-  if (!searchQuery.value.trim()) {
-    return equipment.value
-  }
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'RUB',
+    minimumFractionDigits: 0
+  }).format(amount)
+}
 
-  const query = searchQuery.value.toLowerCase().trim()
-  return equipment.value.filter(item => {
-    return (
-      item.name.toLowerCase().includes(query) ||
-      (item.model && item.model.toLowerCase().includes(query)) ||
-      (item.manufacturer && item.manufacturer.toLowerCase().includes(query)) ||
-      item.categoryName.toLowerCase().includes(query)
-    )
-  })
-})
+const getStatusClass = (status: string) => {
+  const classes: Record<string, string> = {
+    AVAILABLE: 'badge-success',
+    LEASED: 'badge-primary',
+    MAINTENANCE: 'badge-warning',
+    SOLD: 'badge-info',
+    WRITE_OFF: 'badge-secondary'
+  }
+  return `badge ${classes[status] || 'badge-secondary'}`
+}
+
+const getStatusLabel = (status: string) => {
+  const labels: Record<string, string> = {
+    AVAILABLE: 'Доступно',
+    LEASED: 'В лизинге',
+    MAINTENANCE: 'На обслуживании',
+    SOLD: 'Продано',
+    WRITE_OFF: 'Списано'
+  }
+  return labels[status] || status
+}
 
 const loadEquipment = async () => {
   loading.value = true
   try {
+    // Загружаем все данные, а фильтрацию по статусу и поиску делает computed property
     equipment.value = await equipmentApi.getEquipment(selectedStatus.value || undefined)
   } catch (error) {
-    console.error('Failed to load equipment:', error)
+    console.error('Ошибка загрузки оборудования:', error)
   } finally {
     loading.value = false
   }
@@ -500,47 +402,53 @@ const loadCategories = async () => {
   try {
     categories.value = await equipmentApi.getCategories()
   } catch (error) {
-    console.error('Failed to load categories:', error)
+    console.error('Ошибка загрузки категорий:', error)
   }
+}
+
+const openCreateModal = () => {
+  showCreateModal.value = true
+  showEditModal.value = false
+  editingEquipmentId.value = null
+  resetForm()
 }
 
 const editEquipment = (item: Equipment) => {
   editingEquipmentId.value = item.id
-  form.name = item.name
-  form.categoryId = item.categoryId
-  form.price = Number(item.price)
-  form.model = item.model || ''
-  form.manufacturer = item.manufacturer || ''
-  form.serialNumber = item.serialNumber || ''
-  form.yearOfManufacture = item.yearOfManufacture || undefined
-  form.status = item.status
-  form.description = item.description || ''
-  
-  // Характеристики торгового оборудования
-  form.equipmentType = item.equipmentType
-  form.dimensions = item.dimensions || ''
-  form.weight = item.weight || undefined
-  form.powerConsumption = item.powerConsumption || undefined
-  form.voltage = item.voltage || undefined
-  form.minTemperature = item.minTemperature || undefined
-  form.maxTemperature = item.maxTemperature || undefined
-  form.volume = item.volume || undefined
-  form.bodyMaterial = item.bodyMaterial || ''
-  form.installationAddress = item.installationAddress || ''
-  form.installationDate = item.installationDate || undefined
-  form.nextMaintenanceDate = item.nextMaintenanceDate || undefined
-  form.warrantyMonths = item.warrantyMonths || undefined
-  form.serviceContractNumber = item.serviceContractNumber || ''
-  form.energyClass = item.energyClass || ''
-  form.countryOfOrigin = item.countryOfOrigin || ''
-  form.lastMaintenanceDate = item.lastMaintenanceDate || undefined
-  form.maintenanceNotes = item.maintenanceNotes || ''
-  
+  Object.assign(form, {
+    name: item.name,
+    categoryId: item.categoryId,
+    price: Number(item.price),
+    model: item.model || '',
+    manufacturer: item.manufacturer || '',
+    serialNumber: item.serialNumber || '',
+    yearOfManufacture: item.yearOfManufacture,
+    status: item.status,
+    description: item.description || '',
+    equipmentType: item.equipmentType,
+    dimensions: item.dimensions || '',
+    weight: item.weight,
+    powerConsumption: item.powerConsumption,
+    voltage: item.voltage,
+    minTemperature: item.minTemperature,
+    maxTemperature: item.maxTemperature,
+    volume: item.volume,
+    bodyMaterial: item.bodyMaterial || '',
+    installationAddress: item.installationAddress || '',
+    installationDate: item.installationDate,
+    nextMaintenanceDate: item.nextMaintenanceDate,
+    warrantyMonths: item.warrantyMonths,
+    serviceContractNumber: item.serviceContractNumber || '',
+    energyClass: item.energyClass || '',
+    countryOfOrigin: item.countryOfOrigin || '',
+    lastMaintenanceDate: item.lastMaintenanceDate,
+    maintenanceNotes: item.maintenanceNotes || ''
+  })
   showEditModal.value = true
 }
 
 const submitForm = async () => {
-  submitting.value = true
+  saving.value = true
   try {
     if (editingEquipmentId.value) {
       await equipmentApi.updateEquipment(editingEquipmentId.value, form as UpdateEquipmentRequest)
@@ -548,12 +456,12 @@ const submitForm = async () => {
       await equipmentApi.createEquipment(form)
     }
     closeModal()
-    loadEquipment()
+    await loadEquipment()
   } catch (error) {
-    console.error('Failed to save equipment:', error)
+    console.error('Ошибка сохранения оборудования:', error)
     alert('Ошибка при сохранении оборудования')
   } finally {
-    submitting.value = false
+    saving.value = false
   }
 }
 
@@ -561,27 +469,21 @@ const deleteEquipment = async (item: Equipment) => {
   if (!confirm(`Удалить оборудование "${item.name}"?`)) return
   try {
     await equipmentApi.deleteEquipment(item.id)
-    loadEquipment()
+    await loadEquipment()
   } catch (error) {
-    console.error('Failed to delete equipment:', error)
+    console.error('Ошибка удаления оборудования:', error)
     alert('Ошибка при удалении оборудования')
   }
-}
-
-const showDetails = (item: Equipment) => {
-  selectedEquipment.value = item
-  showDetailsModal.value = true
-}
-
-const goToDetail = (item: Equipment) => {
-  router.push(`/equipment/${item.id}`)
 }
 
 const closeModal = () => {
   showCreateModal.value = false
   showEditModal.value = false
-  showDetailsModal.value = false
   editingEquipmentId.value = null
+  resetForm()
+}
+
+const resetForm = () => {
   Object.assign(form, {
     name: '',
     categoryId: 0,
@@ -613,56 +515,6 @@ const closeModal = () => {
   })
 }
 
-const equipmentTypeLabel = (type?: string) => {
-  if (!type) return '—'
-  const labels: Record<string, string> = {
-    REFRIGERATOR: 'Холодильник',
-    FREEZER: 'Морозильник',
-    SHOWCASE: 'Витрина',
-    CASH_REGISTER: 'Кассовый аппарат',
-    SCALE: 'Весы',
-    SHELVING: 'Стеллажи',
-    COOLER: 'Охладитель',
-    HEAT_DISPLAY: 'Тепловая витрина',
-    SLICER: 'Слайсер',
-    PACKAGING_MACHINE: 'Упаковочная машина',
-    TERMINAL: 'Платёжный терминал',
-    SCANNER: 'Сканер',
-    OTHER: 'Другое'
-  }
-  return labels[type] || type
-}
-
-const statusBadgeClass = (status: string) => {
-  const classes: Record<string, string> = {
-    AVAILABLE: 'badge bg-success',
-    LEASED: 'badge bg-primary',
-    MAINTENANCE: 'badge bg-warning text-dark',
-    SOLD: 'badge bg-info',
-    WRITE_OFF: 'badge bg-secondary'
-  }
-  return classes[status] || 'badge bg-secondary'
-}
-
-const statusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    AVAILABLE: 'Доступно',
-    LEASED: 'В лизинге',
-    MAINTENANCE: 'На обслуживании',
-    SOLD: 'Продано',
-    WRITE_OFF: 'Списано'
-  }
-  return labels[status] || status
-}
-
-const formatMoney = (amount: number) => {
-  return new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    minimumFractionDigits: 0
-  }).format(amount)
-}
-
 onMounted(() => {
   loadEquipment()
   loadCategories()
@@ -670,11 +522,403 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* Стили остались без изменений, они корректны */
 .equipment-page {
-  padding: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--spacing-5, 1.5rem) var(--spacing-4, 1rem);
 }
 
-.modal {
-  background-color: rgba(0, 0, 0, 0.5);
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-5, 1.5rem);
+}
+
+.page-header h1 {
+  font-size: var(--font-size-3xl, 1.875rem);
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-text, #0f172a);
+}
+
+.filters-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-3, 0.75rem);
+  margin-bottom: var(--spacing-4, 1rem);
+  flex-wrap: wrap;
+}
+
+.search-group {
+  flex: 1;
+  min-width: 300px;
+}
+
+.search-group .input {
+  width: 100%;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3, 0.75rem);
+}
+
+.filter-group .input {
+  min-width: 200px;
+}
+
+.counter {
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--color-text-secondary, #64748b);
+  white-space: nowrap;
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-6, 1.5rem);
+}
+
+.table-container {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 8px);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.table th,
+.table td {
+  padding: var(--spacing-3, 0.75rem);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.table th {
+  font-weight: 600;
+  color: var(--color-text-secondary, #64748b);
+  background: var(--color-background, #f8fafc);
+}
+
+.link {
+  color: var(--color-accent, #3b82f6);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-accent-hover, #2563eb);
+  text-decoration: underline;
+}
+
+.text-end {
+  text-align: right;
+}
+
+.actions-cell {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-2, 0.5rem);
+}
+
+.btn-icon {
+  padding: var(--spacing-1, 0.25rem);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 4px);
+  color: var(--color-text-secondary, #64748b);
+  cursor: pointer;
+  transition: all var(--transition-base, 0.2s);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon:hover {
+  color: var(--color-accent, #3b82f6);
+  border-color: var(--color-border, #e2e8f0);
+  background: var(--color-background, #f8fafc);
+}
+
+.btn-icon-danger:hover {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3, 0.75rem);
+  padding: var(--spacing-8, 2rem);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 8px);
+  text-align: center;
+}
+
+.empty-state svg {
+  color: var(--color-border-strong, #cbd5e1);
+}
+
+.empty-state p {
+  color: var(--color-text-secondary, #64748b);
+  margin: 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-primary { background: #dbeafe; color: #1e40af; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-info { background: #e0f2fe; color: #075985; }
+.badge-secondary { background: #f1f5f9; color: #475569; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2, 0.5rem);
+  padding: var(--spacing-2, 0.5rem) var(--spacing-3, 0.75rem);
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 500;
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+  transition: all var(--transition-base, 0.2s);
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  background: var(--color-accent, #3b82f6);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover, #2563eb);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #0f172a);
+  border-color: var(--color-border, #e2e8f0);
+}
+
+.btn-secondary:hover {
+  background: var(--color-background, #f8fafc);
+}
+
+.icon-sm {
+  width: 16px;
+  height: 16px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-4, 1rem);
+}
+
+.modal-content {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 8px);
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.modal-content.modal-lg {
+  max-width: 900px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-4, 1rem);
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  position: sticky;
+  top: 0;
+  background: var(--color-surface, #ffffff);
+  z-index: 10;
+  border-radius: var(--radius-md, 8px) var(--radius-md, 8px) 0 0;
+}
+
+.modal-header h2 {
+  font-size: var(--font-size-xl, 1.25rem);
+  margin: 0;
+  font-weight: 600;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-secondary, #64748b);
+  cursor: pointer;
+  padding: 0;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm, 4px);
+  transition: all var(--transition-base, 0.2s);
+}
+
+.btn-close:hover {
+  color: var(--color-text, #0f172a);
+  background: var(--color-background, #f8fafc);
+}
+
+.modal-body {
+  padding: var(--spacing-4, 1rem);
+}
+
+.form-section-title {
+  font-size: var(--font-size-base, 1rem);
+  font-weight: 600;
+  color: var(--color-text, #0f172a);
+  margin: var(--spacing-4, 1rem) 0 var(--spacing-3, 0.75rem) 0;
+  padding-top: var(--spacing-4, 1rem);
+  border-top: 1px solid var(--color-border, #e2e8f0);
+}
+
+.form-section-title:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.form-group {
+  margin-bottom: var(--spacing-3, 0.75rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 500;
+  margin-bottom: var(--spacing-1, 0.25rem);
+  color: var(--color-text, #0f172a);
+}
+
+.input {
+  padding: var(--spacing-2, 0.5rem) var(--spacing-3, 0.75rem);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-background, #f8fafc);
+  color: var(--color-text, #0f172a);
+  font-size: var(--font-size-sm, 0.875rem);
+  transition: border-color var(--transition-base, 0.2s);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-accent, #3b82f6);
+  background: var(--color-surface, #ffffff);
+}
+
+textarea.input {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-3, 0.75rem);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-3, 0.75rem);
+  padding: var(--spacing-4, 1rem);
+  border-top: 1px solid var(--color-border, #e2e8f0);
+  position: sticky;
+  bottom: 0;
+  background: var(--color-surface, #ffffff);
+  border-radius: 0 0 var(--radius-md, 8px) var(--radius-md, 8px);
+}
+
+@media (max-width: 768px) {
+  .equipment-page {
+    padding: var(--spacing-4, 1rem) var(--spacing-3, 0.75rem);
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-3, 0.75rem);
+  }
+
+  .page-header h1 {
+    font-size: var(--font-size-2xl, 1.5rem);
+  }
+
+  .filters-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-group {
+    min-width: auto;
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-group .input {
+    width: 100%;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content {
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .modal-header, .modal-footer {
+    border-radius: 0;
+  }
 }
 </style>

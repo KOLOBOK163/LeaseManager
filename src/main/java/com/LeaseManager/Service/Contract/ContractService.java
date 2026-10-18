@@ -172,9 +172,16 @@ public class ContractService {
 
     @Transactional
     public void delete(Long contractId) {
-        if (!contractRepository.existsById(contractId)) {
-            throw new EntityNotFoundException("Договор не найден с id: " + contractId);
+        Contract contract = contractRepository.findById(contractId)
+                        .orElseThrow(() -> new EntityNotFoundException("Договор не найден с id: " + contractId));
+
+        Equipment equipment = contract.getEquipment();
+        if(equipment != null && equipment.getStatus() == EquipmentStatus.LEASED)
+        {
+            equipment.setStatus(EquipmentStatus.AVAILABLE);
+            equipmentRepository.save(equipment);
         }
+
         contractRepository.deleteById(contractId);
     }
 
@@ -301,12 +308,14 @@ public class ContractService {
                 .clientName(contract.getClient().getFullName())
                 .clientId(contract.getClient().getId())
                 .equipmentId(contract.getEquipment().getId())
+                .equipmentName(contract.getEquipment().getName())
                 .totalAmount(contract.getTotalAmount())
                 .interestRate(contract.getInterestRate())
                 .paymentPeriodMonths(contract.getPaymentPeriodMonths())
                 .status(contract.getStatus().name())
                 .startDate(contract.getStartDate())
                 .endDate(contract.getEndDate())
+                .createdDate(contract.getCreatedDate())
                 .build();
     }
 

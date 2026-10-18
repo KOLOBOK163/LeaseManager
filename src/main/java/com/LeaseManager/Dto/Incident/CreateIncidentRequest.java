@@ -1,6 +1,7 @@
 package com.LeaseManager.Dto.Incident;
 
 import com.LeaseManager.Entity.EquipmentIncident;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

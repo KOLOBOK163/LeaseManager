@@ -1,68 +1,52 @@
 <template>
   <div class="payment-schedules-page">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2>График платежей по договору № {{ contractNumber }}</h2>
-      <div>
-        <button class="btn btn-primary me-2" @click="showRegisterPaymentModal = true">
+    <header class="page-header">
+      <h1>График платежей по договору № {{ contractNumber }}</h1>
+      <div class="header-actions">
+        <button class="btn btn-primary" @click="showRegisterPaymentModal = true">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
             <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
           </svg>
           Регистрация платежа
         </button>
-        <button class="btn btn-outline-secondary" @click="$router.push('/contracts')">
+        <button class="btn btn-secondary" @click="$router.push('/contracts')">
           Назад к договорам
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Сводка -->
-    <div class="row g-4 mb-4">
-      <div class="col-md-3">
-        <div class="card stat-card border-success">
-          <div class="card-body">
-            <h6 class="card-subtitle text-muted">Всего платежей</h6>
-            <h3 class="card-title mb-0">{{ schedules.length }}</h3>
-          </div>
-        </div>
+    <!-- Статистика -->
+    <div class="stats-grid">
+      <div class="stat-card border-success">
+        <dt>Всего платежей</dt>
+        <dd>{{ schedules.length }}</dd>
       </div>
-      <div class="col-md-3">
-        <div class="card stat-card border-success">
-          <div class="card-body">
-            <h6 class="card-subtitle text-muted">Оплачено</h6>
-            <h3 class="card-title mb-0">{{ paidCount }}</h3>
-          </div>
-        </div>
+      <div class="stat-card border-success">
+        <dt>Оплачено</dt>
+        <dd class="success">{{ paidCount }}</dd>
       </div>
-      <div class="col-md-3">
-        <div class="card stat-card border-warning">
-          <div class="card-body">
-            <h6 class="card-subtitle text-muted">Ожидают оплаты</h6>
-            <h3 class="card-title mb-0">{{ pendingCount }}</h3>
-          </div>
-        </div>
+      <div class="stat-card border-warning">
+        <dt>Ожидают оплаты</dt>
+        <dd class="warning">{{ pendingCount }}</dd>
       </div>
-      <div class="col-md-3">
-        <div class="card stat-card border-danger">
-          <div class="card-body">
-            <h6 class="card-subtitle text-muted">Просрочено</h6>
-            <h3 class="card-title mb-0">{{ overdueCount }}</h3>
-          </div>
-        </div>
+      <div class="stat-card border-danger">
+        <dt>Просрочено</dt>
+        <dd class="error">{{ overdueCount }}</dd>
       </div>
     </div>
 
     <!-- Таблица платежей -->
-    <div class="card">
-      <div class="card-body">
-        <div v-if="loading" class="text-center py-5">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Загрузка...</span>
-          </div>
-        </div>
-        <div v-else-if="schedules.length === 0" class="text-center py-5 text-muted">
-          График платежей не найден
-        </div>
-        <table v-else class="table table-hover">
+    <div class="table-section">
+      <div v-if="loading" class="loading-state">
+        <div class="loading-spinner"></div>
+      </div>
+
+      <div v-else-if="schedules.length === 0" class="empty-state">
+        <p>График платежей не найден</p>
+      </div>
+
+      <div v-else class="table-container">
+        <table class="table">
           <thead>
             <tr>
               <th>№</th>
@@ -75,11 +59,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="schedule in schedules" :key="schedule.id" :class="{ 'table-warning': schedule.overdue }">
+            <tr v-for="schedule in schedules" :key="schedule.id" :class="{ 'row-overdue': schedule.overdue }">
               <td><strong>{{ schedule.periodNumber }}</strong></td>
               <td :class="{ 'text-danger fw-bold': schedule.overdue && !isPaid(schedule.status) }">
                 {{ formatDate(schedule.paymentDate) }}
-                <span v-if="schedule.overdue && !isPaid(schedule.status)" class="badge bg-danger ms-1">Просрочено</span>
+                <span v-if="schedule.overdue && !isPaid(schedule.status)" class="badge badge-error ms-1">
+                  Просрочено
+                </span>
               </td>
               <td>{{ formatMoney(schedule.totalAmount) }}</td>
               <td>{{ formatMoney(schedule.principalPart) }}</td>
@@ -89,7 +75,7 @@
                   {{ statusLabel(schedule.status) }}
                 </span>
               </td>
-              <td class="text-end">
+              <td class="actions-cell">
                 <button 
                   v-if="!isPaid(schedule.status) && !isCancelled(schedule.status)" 
                   class="btn btn-sm btn-success" 
@@ -113,12 +99,12 @@
             </tr>
           </tbody>
           <tfoot>
-            <tr class="table-secondary fw-bold">
-              <td>Итого:</td>
+            <tr class="total-row">
+              <td><strong>Итого:</strong></td>
               <td></td>
-              <td>{{ formatMoney(totalAmount) }}</td>
-              <td>{{ formatMoney(totalPrincipal) }}</td>
-              <td>{{ formatMoney(totalInterest) }}</td>
+              <td><strong>{{ formatMoney(totalAmount) }}</strong></td>
+              <td><strong>{{ formatMoney(totalPrincipal) }}</strong></td>
+              <td><strong>{{ formatMoney(totalInterest) }}</strong></td>
               <td></td>
               <td></td>
             </tr>
@@ -128,105 +114,106 @@
     </div>
 
     <!-- Модальное окно оплаты -->
-    <div v-if="showPaymentModal" class="modal fade show d-block" tabindex="-1">
-      <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Подтверждение оплаты</h5>
-            <button type="button" class="btn-close" @click="showPaymentModal = false"></button>
-          </div>
-          <div class="modal-body">
-            <p class="mb-2">Платёж № <strong>{{ selectedSchedule?.periodNumber }}</strong></p>
-            <p class="mb-2">Сумма: <strong>{{ formatMoney(selectedSchedule?.totalAmount || 0) }}</strong></p>
-            <div class="mb-3">
-              <label class="form-label">Комментарий (необязательно)</label>
-              <textarea class="form-control" v-model="paymentComment" rows="3" placeholder="Введите комментарий"></textarea>
-            </div>
+    <div v-if="showPaymentModal" class="modal-overlay" @click="showPaymentModal = false">
+      <div class="modal-content modal-sm" @click.stop>
+        <header class="modal-header">
+          <h2>Подтверждение оплаты</h2>
+          <button @click="showPaymentModal = false" class="btn-close">&times;</button>
+        </header>
+        <div class="modal-body">
+          <p class="mb-2">Платёж № <strong>{{ selectedSchedule?.periodNumber }}</strong></p>
+          <p class="mb-3">Сумма: <strong>{{ formatMoney(selectedSchedule?.totalAmount || 0) }}</strong></p>
+          <div class="form-group">
+            <label for="paymentComment">Комментарий (необязательно)</label>
+            <textarea id="paymentComment" class="input" v-model="paymentComment" rows="3" placeholder="Введите комментарий"></textarea>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="showPaymentModal = false">Отмена</button>
-            <button type="button" class="btn btn-success" @click="confirmPayment" :disabled="submitting">
+            <button @click="showPaymentModal = false" class="btn btn-secondary">Отмена</button>
+            <button @click="confirmPayment" class="btn btn-success" :disabled="submitting">
               {{ submitting ? 'Сохранение...' : 'Подтвердить оплату' }}
             </button>
           </div>
         </div>
       </div>
     </div>
-    <div v-if="showPaymentModal" class="modal-backdrop fade show"></div>
 
     <!-- Модальное окно регистрации платежа -->
-    <div v-if="showRegisterPaymentModal" class="modal fade show d-block" tabindex="-1">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Регистрация платежа от лизингополучателя</h5>
-            <button type="button" class="btn-close" @click="showRegisterPaymentModal = false"></button>
+    <div v-if="showRegisterPaymentModal" class="modal-overlay" @click="showRegisterPaymentModal = false">
+      <div class="modal-content" @click.stop>
+        <header class="modal-header">
+          <h2>Регистрация платежа от лизингополучателя</h2>
+          <button @click="showRegisterPaymentModal = false" class="btn-close">&times;</button>
+        </header>
+        <form @submit.prevent="submitRegisteredPayment" class="modal-body">
+          <div class="form-group">
+            <label for="scheduleId">График платежа *</label>
+            <select id="scheduleId" v-model.number="registerForm.scheduleId" class="input" required>
+              <option value="" disabled>Выберите график</option>
+              <option v-for="s in pendingSchedules" :key="s.id" :value="s.id">
+                № {{ s.periodNumber }} от {{ formatDate(s.paymentDate) }} - {{ formatMoney(s.totalAmount) }}
+              </option>
+            </select>
           </div>
-          <div class="modal-body">
-            <form @submit.prevent="submitRegisteredPayment">
-              <div class="mb-3">
-                <label class="form-label">График платежа *</label>
-                <select class="form-select" v-model="registerForm.scheduleId" required>
-                  <option value="" disabled>Выберите график</option>
-                  <option v-for="s in pendingSchedules" :key="s.id" :value="s.id">
-                    № {{ s.periodNumber }} от {{ formatDate(s.paymentDate) }} - {{ formatMoney(s.totalAmount) }}
-                  </option>
-                </select>
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Сумма платежа *</label>
-                <input type="number" step="0.01" class="form-control" v-model="registerForm.amount" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Дата поступления *</label>
-                <input type="datetime-local" class="form-control" v-model="registerForm.paymentDate" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Тип платежа</label>
-                <select class="form-select" v-model="registerForm.paymentType">
-                  <option value="PRINCIPAL">Основной долг</option>
-                  <option value="INTEREST">Проценты</option>
-                  <option value="PENALTY">Штраф/пеня</option>
-                  <option value="ADDITIONAL">Дополнительно</option>
-                </select>
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Способ оплаты</label>
-                <select class="form-select" v-model="registerForm.paymentMethod">
-                  <option value="BANK_TRANSFER">Безналичный расчёт</option>
-                  <option value="CASH">Наличные</option>
-                  <option value="CARD">Банковская карта</option>
-                </select>
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Номер документа</label>
-                <input type="text" class="form-control" v-model="registerForm.documentNumber" placeholder="Платёжное поручение №..." />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Комментарий</label>
-                <textarea class="form-control" v-model="registerForm.comment" rows="3" placeholder="Комментарий к платежу"></textarea>
-              </div>
-            </form>
+
+          <div class="form-group">
+            <label for="amount">Сумма платежа *</label>
+            <input id="amount" v-model.number="registerForm.amount" type="number" step="0.01" class="input" required />
           </div>
+
+          <div class="form-group">
+            <label for="paymentDate">Дата поступления *</label>
+            <input id="paymentDate" v-model="registerForm.paymentDate" type="datetime-local" class="input" required />
+          </div>
+
+          <div class="form-group">
+            <label for="paymentType">Тип платежа</label>
+            <select id="paymentType" v-model="registerForm.paymentType" class="input">
+              <option value="PRINCIPAL">Основной долг</option>
+              <option value="INTEREST">Проценты</option>
+              <option value="PENALTY">Штраф/пеня</option>
+              <option value="ADDITIONAL">Дополнительно</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="paymentMethod">Способ оплаты</label>
+            <select id="paymentMethod" v-model="registerForm.paymentMethod" class="input">
+              <option value="BANK_TRANSFER">Безналичный расчёт</option>
+              <option value="CASH">Наличные</option>
+              <option value="CARD">Банковская карта</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="documentNumber">Номер документа</label>
+            <input id="documentNumber" v-model="registerForm.documentNumber" type="text" class="input" placeholder="Платёжное поручение №..." />
+          </div>
+
+          <div class="form-group">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" v-model="registerForm.comment" class="input" rows="3" placeholder="Комментарий к платежу"></textarea>
+          </div>
+
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="showRegisterPaymentModal = false">Отмена</button>
-            <button type="button" class="btn btn-primary" @click="submitRegisteredPayment" :disabled="submittingRegister">
+            <button type="button" @click="showRegisterPaymentModal = false" class="btn btn-secondary">Отмена</button>
+            <button type="submit" class="btn btn-primary" :disabled="submittingRegister">
               {{ submittingRegister ? 'Сохранение...' : 'Зарегистрировать платёж' }}
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
-    <div v-if="showRegisterPaymentModal" class="modal-backdrop fade show"></div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { paymentScheduleApi, type PaymentSchedule, type PaymentScheduleStatus, type MarkAsPaidRequest, type PaymentType, type PaymentMethod } from '@/types/payment-schedule'
+import { useRoute, useRouter } from 'vue-router'
+import { paymentScheduleApi, type PaymentSchedule, type MarkAsPaidRequest, type PaymentType, type PaymentMethod } from '@/types/payment-schedule'
 
 const route = useRoute()
+const router = useRouter()
+
 const contractId = computed(() => Number(route.params.contractId))
 const contractNumber = ref('')
 
@@ -389,10 +376,44 @@ onMounted(() => {
 
 <style scoped>
 .payment-schedules-page {
-  padding: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--spacing-5, 1.5rem) var(--spacing-4, 1rem);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-5, 1.5rem);
+  gap: var(--spacing-3, 0.75rem);
+  flex-wrap: wrap;
+}
+
+.page-header h1 {
+  font-size: var(--font-size-3xl, 1.875rem);
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-2, 0.5rem);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-4, 1rem);
+  margin-bottom: var(--spacing-5, 1.5rem);
 }
 
 .stat-card {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  padding: var(--spacing-4, 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2, 0.5rem);
   transition: transform 0.2s;
 }
 
@@ -400,7 +421,286 @@ onMounted(() => {
   transform: translateY(-2px);
 }
 
-.modal {
-  background-color: rgba(0, 0, 0, 0.5);
+.stat-card dt {
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #64748b);
+  letter-spacing: 0.05em;
+}
+
+.stat-card dd {
+  margin: 0;
+  font-size: var(--font-size-3xl, 1.875rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text, #0f172a);
+}
+
+.stat-card dd.success { color: #16a34a; }
+.stat-card dd.warning { color: #d97706; }
+.stat-card dd.error { color: #dc2626; }
+
+.stat-card.border-success { border-color: #16a34a; }
+.stat-card.border-warning { border-color: #d97706; }
+.stat-card.border-danger { border-color: #dc2626; }
+
+.table-section {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 8px);
+}
+
+.loading-state,
+.empty-state {
+  padding: var(--spacing-6, 1.5rem);
+  text-align: center;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--spacing-3, 0.75rem);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.table th {
+  font-weight: 600;
+  color: var(--color-text-secondary, #64748b);
+  background: var(--color-background, #f8fafc);
+}
+
+.row-overdue {
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.row-overdue td {
+  border-bottom-color: #fecaca;
+}
+
+.actions-cell {
+  display: flex;
+  gap: var(--spacing-1, 0.25rem);
+  justify-content: flex-end;
+}
+
+.total-row {
+  background: var(--color-background, #f8fafc);
+  font-weight: 600;
+}
+
+.ms-1 { margin-left: var(--spacing-1, 0.25rem); }
+.mb-2 { margin-bottom: var(--spacing-2, 0.5rem); }
+.mb-3 { margin-bottom: var(--spacing-3, 0.75rem); }
+
+/* Кнопки */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2, 0.5rem);
+  padding: var(--spacing-2, 0.5rem) var(--spacing-3, 0.75rem);
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 500;
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+  transition: all var(--transition-base, 0.2s);
+  border: 1px solid transparent;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-accent, #3b82f6);
+  color: white;
+}
+.btn-primary:hover:not(:disabled) { background: var(--color-accent-hover, #2563eb); }
+
+.btn-secondary {
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #0f172a);
+  border-color: var(--color-border, #e2e8f0);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--color-background, #f8fafc); }
+
+.btn-success {
+  background: #16a34a;
+  color: white;
+}
+.btn-success:hover:not(:disabled) { background: #15803d; }
+
+.btn-outline-secondary {
+  background: transparent;
+  color: var(--color-text, #0f172a);
+  border-color: var(--color-border, #e2e8f0);
+}
+.btn-outline-secondary:hover:not(:disabled) {
+  background: var(--color-background, #f8fafc);
+  border-color: var(--color-text-secondary, #94a3b8);
+}
+
+.btn-sm {
+  padding: var(--spacing-1, 0.25rem) var(--spacing-2, 0.5rem);
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+/* Бейджи */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-neutral { background: #f1f5f9; color: #475569; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-error { background: #fee2e2; color: #991b1b; }
+.badge-dark { background: #334155; color: #f8fafc; }
+
+/* Модальные окна */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-4, 1rem);
+}
+
+.modal-content {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 8px);
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.modal-content.modal-sm {
+  max-width: 400px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-4, 1rem);
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.modal-header h2 {
+  font-size: var(--font-size-xl, 1.25rem);
+  margin: 0;
+  font-weight: 600;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-secondary, #64748b);
+  cursor: pointer;
+  padding: 0;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm, 4px);
+}
+.btn-close:hover {
+  background: var(--color-background, #f8fafc);
+  color: var(--color-text, #0f172a);
+}
+
+.modal-body {
+  padding: var(--spacing-4, 1rem);
+}
+
+.form-group {
+  margin-bottom: var(--spacing-4, 1rem);
+}
+
+.form-group label {
+  display: block;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 500;
+  margin-bottom: var(--spacing-2, 0.5rem);
+  color: var(--color-text, #0f172a);
+}
+
+.input, select.input, textarea.input {
+  width: 100%;
+  padding: var(--spacing-2, 0.5rem) var(--spacing-3, 0.75rem);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-background, #f8fafc);
+  color: var(--color-text, #0f172a);
+  font-size: var(--font-size-sm, 0.875rem);
+  transition: border-color var(--transition-base, 0.2s);
+}
+
+.input:focus, select.input:focus, textarea.input:focus {
+  outline: none;
+  border-color: var(--color-accent, #3b82f6);
+  background: var(--color-surface, #ffffff);
+}
+
+textarea.input {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-3, 0.75rem);
+  padding-top: var(--spacing-4, 1rem);
+  border-top: 1px solid var(--color-border, #e2e8f0);
+}
+
+@media (max-width: 768px) {
+  .payment-schedules-page {
+    padding: var(--spacing-4, 1rem) var(--spacing-3, 0.75rem);
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-header h1 {
+    font-size: var(--font-size-2xl, 1.5rem);
+  }
+
+  .header-actions {
+    flex-direction: column;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

@@ -17,11 +17,14 @@ public class ContractResponse {
     private String clientName;
     private long clientId;
     private long equipmentId;
+    private String equipmentName;
     private BigDecimal totalAmount;
     private BigDecimal interestRate;
     private int paymentPeriodMonths;
     private String status;
     private LocalDate startDate;
     private LocalDate endDate;
+    private LocalDate createdDate = LocalDate.now();
+
 
 }

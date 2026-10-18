@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ContractRepository extends JpaRepository<Contract, Long> {
@@ -38,5 +39,6 @@ public interface ContractRepository extends JpaRepository<Contract, Long> {
 
     @EntityGraph(attributePaths = "equipment.category")
     @Query("SELECT c FROM Contract c WHERE c.client.id = :clientId ORDER BY c.createdDate DESC")
-    List<Contract> findContractByClientIdWithEquipment(@Param("clientId") Long id);
+    List<Contract> findContractsByClientIdWithEquipment(@Param("clientId") Long id);
+
 }

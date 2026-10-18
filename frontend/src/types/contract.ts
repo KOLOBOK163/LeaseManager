@@ -12,20 +12,27 @@ export interface PaymentSchedule {
   status: string
 }
 
+// ✅ ИСПРАВЛЕНО: Добавлены все поля, которые использует ContractDetailView.vue
 export interface Contract {
   id: number
   contractNumber: string
-  client: { id: number; fullName: string }
-  equipment: { id: number; name: string }
+  clientId: number
+  clientName: string
+  equipmentId: number
+  equipmentName: string
   startDate: string
   endDate: string
   totalAmount: number
   interestRate: number
   paymentPeriodMonths: number
   status: ContractStatus
-  createdDate: string
-  description: string
+  createdDate?: string
+  description?: string
+  
+  // График платежей
   paymentSchedules?: PaymentSchedule[]
+  
+  // Страхование
   insurancePolicyNumber?: string
   insuranceCompany?: string
   insurancePremiumAnnual?: number
@@ -34,13 +41,10 @@ export interface Contract {
   insuranceExpiryDate?: string
   insuranceCoverageAmount?: number
   insuranceType?: string
-  maintenanceProvider?: string
-  maintenanceFeeMonthly?: number
-  maintenanceIncluded?: boolean
 }
 
 export interface CreateContractRequest {
-  contractNumber: string
+  contractNumber?: string | null
   clientId: number
   equipmentId: number
   startDate: string
@@ -74,6 +78,20 @@ export interface ContractStatistics {
   totalPayments: number
   paidPayments: number
   overduePayments: number
+}
+
+// Вспомогательные интерфейсы для выпадающих списков
+export interface Client {
+  id: number
+  fullName: string
+  companyName?: string
+}
+
+export interface Equipment {
+  id: number
+  name: string
+  status: string
+  price: number
 }
 
 export const contractApi = {
@@ -129,17 +147,4 @@ export const contractApi = {
       periods ? { periods } : {})
     return response.data
   }
-}
-
-export interface Client {
-  id: number
-  fullName: string
-  companyName: string
-}
-
-export interface Equipment {
-  id: number
-  name: string
-  status: string
-  price: number
 }
