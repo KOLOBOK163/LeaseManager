@@ -2,7 +2,12 @@ package com.LeaseManager.Service.ClientPortal.Equipment;
 
 import com.LeaseManager.Dto.ClientPortal.Equipment.ClientEquipmentResponse;
 import com.LeaseManager.Entity.Contract;
+import com.LeaseManager.Entity.Equipment;
+import com.LeaseManager.Exception.EquipmentNotFoundException;
 import com.LeaseManager.Repository.ContractRepository;
+import com.LeaseManager.Repository.EquipmentRepository;
+import com.LeaseManager.Security.UserDetailsImpl;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,23 +17,46 @@ public class ClientEquipmentService {
 
     private final ContractRepository contractRepository;
 
-    public ClientEquipmentService(ContractRepository contractRepository) {
+    private final EquipmentRepository equipmentRepository;
+
+    public ClientEquipmentService(ContractRepository contractRepository, EquipmentRepository equipmentRepository) {
         this.contractRepository = contractRepository;
+        this.equipmentRepository = equipmentRepository;
     }
 
-    public List<ClientEquipmentResponse> getAll(Long clientId)
+    public List<ClientEquipmentResponse> getAll(Authentication authentication)
     {
-        if(clientId == null)
-        {
-            throw new IllegalArgumentException("ClientId can't be null");
-        }
+        Long clientId = extractClientId(authentication);
 
-        List<Contract> contracts = contractRepository.findContractByClientIdWithEquipment(clientId);
-        
+
+        List<Contract> contracts = contractRepository.findContractsByClientIdWithEquipment(clientId);
+
         return contracts.stream()
                 .map(contract -> toResponse(contract.getEquipment()))
-                .distinct() // Убираем дубликаты оборудования
+                .distinct()
                 .toList();
+    }
+
+    public ClientEquipmentResponse getClientEquipmentById(Authentication authentication, Long equipmentId)
+    {
+        Long clientId = extractClientId(authentication);
+
+        Equipment equipment = equipmentRepository.findByIdAndClientId(equipmentId, clientId)
+                .orElseThrow(() -> new EquipmentNotFoundException(
+                    "Оборудование с id " + equipmentId + " не найдено или не принадлежит вам"
+                ));
+
+        return toResponse(equipment);
+    }
+
+    private Long extractClientId(Authentication authentication) {
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+
+        if (userDetails == null || userDetails.getClientId() == null) {
+            throw new IllegalStateException("Пользователь не привязан к клиенту");
+        }
+
+        return userDetails.getClientId();
     }
 
     private ClientEquipmentResponse toResponse(com.LeaseManager.Entity.Equipment equipment) {
