@@ -4,7 +4,6 @@
       <h1>Панель управления</h1>
     </header>
 
-    <!-- Статистика -->
     <section class="stats-section">
       <dl class="stats-grid">
         <div class="stat-item">
@@ -26,7 +25,6 @@
       </dl>
     </section>
 
-    <!-- График платежей -->
     <section class="chart-section">
       <h2>Поступления по месяцам</h2>
       <div v-if="loadingChart" class="loading-state">
@@ -40,7 +38,6 @@
       </div>
     </section>
 
-    <!-- Предстоящие платежи -->
     <section class="payments-section">
       <h2>Ближайшие платежи на этой неделе</h2>
 
@@ -308,7 +305,6 @@ onMounted(() => {
   color: var(--color-text, #0f172a);
 }
 
-/* Статистика */
 .stats-section {
   margin-bottom: var(--spacing-5, 1.5rem);
 }
@@ -350,7 +346,6 @@ onMounted(() => {
   color: var(--color-error, #dc2626);
 }
 
-/* График */
 .chart-section {
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--color-border, #e2e8f0);
@@ -373,7 +368,6 @@ onMounted(() => {
   position: relative;
 }
 
-/* Платежи */
 .payments-section {
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--color-border, #e2e8f0);

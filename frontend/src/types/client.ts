@@ -1,4 +1,5 @@
 import api from '../api/axios'
+import type { Contract } from './contract'
 
 export type ClientType = 'INDIVIDUAL' | 'LEGAL_ENTITY'
 
@@ -9,8 +10,7 @@ export interface Client {
   email?: string
   clientType: ClientType
   inn?: string
-  
-  // Поля для физических лиц
+
   passportSeries?: string
   passportNumber?: string
   passportIssuedBy?: string
@@ -18,20 +18,20 @@ export interface Client {
   passportDepartmentCode?: string
   registrationAddress?: string
   birthDate?: string
-  
-  // Поля для юридических лиц
+
   companyName?: string
   kpp?: string
   ogrn?: string
   legalAddress?: string
   actualAddress?: string
   contactPersonPosition?: string
-  
-  // Банковские реквизиты
+
   bankAccount?: string
   bik?: string
   bankName?: string
-  
+
+  contracts?: Contract[]
+
   createdDate: string
   updatedDate?: string
 }
@@ -42,8 +42,7 @@ export interface CreateClientRequest {
   inn?: string
   phoneNumber?: string
   email?: string
-  
-  // Поля для физических лиц
+
   passportSeries?: string
   passportNumber?: string
   passportIssuedBy?: string
@@ -51,30 +50,26 @@ export interface CreateClientRequest {
   passportDepartmentCode?: string
   registrationAddress?: string
   birthDate?: string
-  
-  // Поля для юридических лиц
+
   companyName?: string
   kpp?: string
   ogrn?: string
   legalAddress?: string
   actualAddress?: string
   contactPersonPosition?: string
-  
-  // Банковские реквизиты
+
   bankAccount?: string
   bik?: string
   bankName?: string
 }
 
-// Единый интерфейс для обновления (соответствует Java UpdateClientRequest)
 export interface UpdateClientRequest {
   fullName: string
   clientType: ClientType
   phoneNumber?: string
   email?: string
   inn?: string
-  
-  // Поля для физических лиц
+
   passportSeries?: string
   passportNumber?: string
   passportIssuedBy?: string
@@ -82,16 +77,14 @@ export interface UpdateClientRequest {
   passportDepartmentCode?: string
   registrationAddress?: string
   birthDate?: string
-  
-  // Поля для юридических лиц
+
   companyName?: string
   kpp?: string
   ogrn?: string
   legalAddress?: string
   actualAddress?: string
   contactPersonPosition?: string
-  
-  // Банковские реквизиты
+
   bankAccount?: string
   bik?: string
   bankName?: string
@@ -121,5 +114,9 @@ export const clientApi = {
 
   async deleteClient(id: number): Promise<void> {
     await api.delete(`/clients/${id}`)
+  },
+
+  async inviteClient(id: number): Promise<void> {
+    await api.post(`/clients/${id}/invite`)
   }
 }

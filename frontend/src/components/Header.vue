@@ -5,7 +5,7 @@
         LeaseManager
       </router-link>
 
-      <nav class="nav" v-if="!isClient">
+      <nav v-if="!isClient" class="nav">
         <router-link to="/dashboard" class="nav-link">Главная</router-link>
         <router-link to="/equipment" class="nav-link">Оборудование</router-link>
         <router-link to="/clients" class="nav-link">Клиенты</router-link>
@@ -16,7 +16,7 @@
         <router-link v-if="isAdmin" to="/audit" class="nav-link">Аудит</router-link>
       </nav>
 
-      <nav class="nav" v-else>
+      <nav v-else class="nav">
         <router-link to="/client-portal" class="nav-link">Мой кабинет</router-link>
       </nav>
 
@@ -25,7 +25,7 @@
           <span class="user-name">{{ currentUser.username }}</span>
           <span class="user-role">{{ roleLabel }}</span>
         </div>
-        <button @click="logout" class="btn-logout">
+        <button class="btn-logout" @click="logout">
           Выйти
         </button>
       </div>

@@ -2,7 +2,7 @@
   <div class="equipment-page">
     <header class="page-header">
       <h1>Оборудование</h1>
-      <button @click="openCreateModal" class="btn btn-primary">
+      <button class="btn btn-primary" @click="openCreateModal">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
           <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
         </svg>
@@ -12,16 +12,15 @@
 
     <div class="filters-bar">
       <div class="search-group">
-        <!-- Убрали @input="debouncedSearch", так как фильтрация теперь реактивная и мгновенная -->
         <input
-          type="search"
           v-model="searchQuery"
+          type="search"
           placeholder="Поиск по названию, модели, производителю, категории..."
           class="input"
         />
       </div>
       <div class="filter-group">
-        <select v-model="selectedStatus" @change="loadEquipment" class="input">
+        <select v-model="selectedStatus" class="input" @change="loadEquipment">
           <option value="">Все статусы</option>
           <option value="AVAILABLE">Доступно</option>
           <option value="LEASED">В лизинге</option>
@@ -29,7 +28,6 @@
           <option value="SOLD">Продано</option>
           <option value="WRITE_OFF">Списано</option>
         </select>
-        <!-- Исправлен счетчик -->
         <span class="counter">Найдено: {{ filteredEquipment.length }}</span>
       </div>
     </div>
@@ -38,7 +36,6 @@
       <div class="loading-spinner"></div>
     </div>
 
-    <!-- Исправлено условие и цикл на filteredEquipment -->
     <div v-else-if="filteredEquipment.length > 0" class="table-container">
       <table class="table">
         <thead>
@@ -63,18 +60,16 @@
             <td>{{ item.manufacturer || '—' }}</td>
             <td>{{ item.categoryName || '—' }}</td>
             <td>
-              <span :class="getStatusClass(item.status)">
-                {{ getStatusLabel(item.status) }}
-              </span>
+              <StatusBadge kind="equipment" :value="item.status" />
             </td>
             <td>{{ formatCurrency(item.price) }}</td>
             <td class="text-end actions-cell">
-              <button @click="editEquipment(item)" class="btn-icon" title="Редактировать">
+              <button class="btn-icon" title="Редактировать" @click="editEquipment(item)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
                 </svg>
               </button>
-              <button @click="deleteEquipment(item)" class="btn-icon btn-icon-danger" title="Удалить">
+              <button class="btn-icon btn-icon-danger" title="Удалить" @click="deleteEquipment(item)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
                   <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
@@ -94,16 +89,15 @@
       <p>Оборудование не найдено</p>
     </div>
 
-    <!-- Модальное окно создания/редактирования -->
     <div v-if="showCreateModal || showEditModal" class="modal-overlay" @click="closeModal">
       <div class="modal-content modal-lg" @click.stop>
         <header class="modal-header">
           <h2>{{ showCreateModal ? 'Новое оборудование' : 'Редактирование оборудования' }}</h2>
-          <button @click="closeModal" class="btn-close">&times;</button>
+          <button class="btn-close" @click="closeModal">&times;</button>
         </header>
-        <form @submit.prevent="submitForm" class="modal-body">
+        <form class="modal-body" @submit.prevent="submitForm">
           <h3 class="form-section-title">Основная информация</h3>
-          
+
           <div class="form-row">
             <div class="form-group">
               <label for="name">Название *</label>
@@ -276,7 +270,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
+            <button type="button" class="btn btn-secondary" @click="closeModal">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="saving">
               {{ saving ? 'Сохранение...' : 'Сохранить' }}
             </button>
@@ -288,6 +282,10 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+import StatusBadge from '@/components/StatusBadge.vue'
+
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { equipmentApi, type Equipment, type CreateEquipmentRequest, type UpdateEquipmentRequest, type Category } from '@/types/equipment'
@@ -303,23 +301,20 @@ const showCreateModal = ref(false)
 const showEditModal = ref(false)
 const editingEquipmentId = ref<number | null>(null)
 
-// ✅ ИСПРАВЛЕНО: Умная фильтрация на стороне клиента
 const filteredEquipment = computed(() => {
   let result = equipment.value
 
-  // 1. Сначала фильтруем по статусу, если он выбран
   if (selectedStatus.value) {
     result = result.filter(item => item.status === selectedStatus.value)
   }
 
-  // 2. Затем фильтруем по поисковому запросу
   if (searchQuery.value.trim()) {
     const query = searchQuery.value.toLowerCase()
     result = result.filter(item =>
       item.name.toLowerCase().includes(query) ||
       (item.model && item.model.toLowerCase().includes(query)) ||
       (item.manufacturer && item.manufacturer.toLowerCase().includes(query)) ||
-      (item.categoryName && item.categoryName.toLowerCase().includes(query)) // Добавили поиск по категории
+      (item.categoryName && item.categoryName.toLowerCase().includes(query))
     )
   }
 
@@ -364,32 +359,10 @@ const formatCurrency = (amount: number) => {
   }).format(amount)
 }
 
-const getStatusClass = (status: string) => {
-  const classes: Record<string, string> = {
-    AVAILABLE: 'badge-success',
-    LEASED: 'badge-primary',
-    MAINTENANCE: 'badge-warning',
-    SOLD: 'badge-info',
-    WRITE_OFF: 'badge-secondary'
-  }
-  return `badge ${classes[status] || 'badge-secondary'}`
-}
-
-const getStatusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    AVAILABLE: 'Доступно',
-    LEASED: 'В лизинге',
-    MAINTENANCE: 'На обслуживании',
-    SOLD: 'Продано',
-    WRITE_OFF: 'Списано'
-  }
-  return labels[status] || status
-}
-
 const loadEquipment = async () => {
   loading.value = true
   try {
-    // Загружаем все данные, а фильтрацию по статусу и поиску делает computed property
+
     equipment.value = await equipmentApi.getEquipment(selectedStatus.value || undefined)
   } catch (error) {
     console.error('Ошибка загрузки оборудования:', error)
@@ -459,7 +432,7 @@ const submitForm = async () => {
     await loadEquipment()
   } catch (error) {
     console.error('Ошибка сохранения оборудования:', error)
-    alert('Ошибка при сохранении оборудования')
+    toast.error('Ошибка при сохранении оборудования')
   } finally {
     saving.value = false
   }
@@ -472,7 +445,7 @@ const deleteEquipment = async (item: Equipment) => {
     await loadEquipment()
   } catch (error) {
     console.error('Ошибка удаления оборудования:', error)
-    alert('Ошибка при удалении оборудования')
+    toast.error('Ошибка при удалении оборудования')
   }
 }
 
@@ -522,7 +495,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Стили остались без изменений, они корректны */
+
 .equipment-page {
   max-width: 1400px;
   margin: 0 auto;

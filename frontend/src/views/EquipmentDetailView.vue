@@ -6,7 +6,7 @@
 
     <div v-else-if="error" class="error-state">
       <p>{{ error }}</p>
-      <button @click="goBack" class="btn btn-secondary">Назад к списку</button>
+      <button class="btn btn-secondary" @click="goBack">Назад к списку</button>
     </div>
 
     <template v-else-if="equipment">
@@ -19,47 +19,44 @@
       <header class="page-header">
         <h1>{{ equipment.name }}</h1>
         <div class="header-actions">
-          <button @click="showStatusModal = true" class="btn btn-outline">
+          <button class="btn btn-outline" @click="showStatusModal = true">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
               <path d="M8 1a2 2 0 0 1 2 2v2H6V3a2 2 0 0 1 2-2zm3 4V3a3 3 0 1 0-6 0v2H3.36a1.5 1.5 0 0 0-1.483 1.277L.85 13.13A1.5 1.5 0 0 0 2.34 15h11.32a1.5 1.5 0 0 0 1.488-1.87l-1.04-4.853A1.5 1.5 0 0 0 12.64 5H11zm-4 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
             </svg>
             Сменить статус
           </button>
-          <button @click="openEditModal" class="btn btn-primary">
+          <button class="btn btn-primary" @click="openEditModal">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
               <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
             </svg>
             Редактировать
           </button>
-          <button @click="confirmDelete" class="btn btn-danger">
+          <button class="btn btn-danger" @click="confirmDelete">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
               <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
               <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
             </svg>
             Удалить
           </button>
-          <button @click="createContract" class="btn btn-success" v-if="equipment.status === 'AVAILABLE'">
+          <button v-if="equipment.status === 'AVAILABLE'" class="btn btn-success" @click="createContract">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
               <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/>
               <path d="M4.5 12.5A.5.5 0 0 1 5 12h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-2A.5.5 0 0 1 5 10h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-2A.5.5 0 0 1 5 8h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm-9 0a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5z"/>
             </svg>
             Создать договор
           </button>
-          <button @click="goBack" class="btn btn-secondary">Назад</button>
+          <button class="btn btn-secondary" @click="goBack">Назад</button>
         </div>
       </header>
 
       <div class="detail-grid">
-        <!-- Основная информация -->
         <section class="detail-section">
           <h2>Основная информация</h2>
           <dl class="info-grid">
             <div class="info-item">
               <dt>Статус</dt>
               <dd>
-                <span :class="getStatusClass(equipment.status)">
-                  {{ getStatusLabel(equipment.status) }}
-                </span>
+                <StatusBadge kind="equipment" :value="equipment.status" />
               </dd>
             </div>
             <div class="info-item">
@@ -93,91 +90,87 @@
           </dl>
         </section>
 
-        <!-- Описание -->
-        <section class="detail-section" v-if="equipment.description">
+        <section v-if="equipment.description" class="detail-section">
           <h2>Описание</h2>
           <p class="description-text">{{ equipment.description }}</p>
         </section>
 
-        <!-- Технические характеристики -->
         <section class="detail-section">
           <h2>Технические характеристики</h2>
           <dl class="info-grid">
-            <div class="info-item" v-if="equipment.dimensions">
+            <div v-if="equipment.dimensions" class="info-item">
               <dt>Габариты (Д×Ш×В)</dt>
               <dd>{{ equipment.dimensions }} см</dd>
             </div>
-            <div class="info-item" v-if="equipment.weight">
+            <div v-if="equipment.weight" class="info-item">
               <dt>Вес</dt>
               <dd>{{ equipment.weight }} кг</dd>
             </div>
-            <div class="info-item" v-if="equipment.volume">
+            <div v-if="equipment.volume" class="info-item">
               <dt>Объём</dt>
               <dd>{{ equipment.volume }} л</dd>
             </div>
-            <div class="info-item" v-if="equipment.powerConsumption">
+            <div v-if="equipment.powerConsumption" class="info-item">
               <dt>Потребляемая мощность</dt>
               <dd>{{ equipment.powerConsumption }} кВт</dd>
             </div>
-            <div class="info-item" v-if="equipment.voltage">
+            <div v-if="equipment.voltage" class="info-item">
               <dt>Напряжение</dt>
               <dd>{{ equipment.voltage }} В</dd>
             </div>
-            <div class="info-item" v-if="equipment.energyClass">
+            <div v-if="equipment.energyClass" class="info-item">
               <dt>Энергокласс</dt>
               <dd><span class="badge badge-success">{{ equipment.energyClass }}</span></dd>
             </div>
-            <div class="info-item" v-if="equipment.countryOfOrigin">
+            <div v-if="equipment.countryOfOrigin" class="info-item">
               <dt>Страна производства</dt>
               <dd>{{ equipment.countryOfOrigin }}</dd>
             </div>
-            <div class="info-item" v-if="equipment.minTemperature !== null && equipment.minTemperature !== undefined && equipment.maxTemperature !== null && equipment.maxTemperature !== undefined">
+            <div v-if="equipment.minTemperature !== null && equipment.minTemperature !== undefined && equipment.maxTemperature !== null && equipment.maxTemperature !== undefined" class="info-item">
               <dt>Температурный режим</dt>
               <dd>{{ equipment.minTemperature }}°C ... {{ equipment.maxTemperature }}°C</dd>
             </div>
-            <div class="info-item" v-if="equipment.bodyMaterial">
+            <div v-if="equipment.bodyMaterial" class="info-item">
               <dt>Материал корпуса</dt>
               <dd>{{ equipment.bodyMaterial }}</dd>
             </div>
           </dl>
         </section>
 
-        <!-- Гарантия и обслуживание -->
-        <section class="detail-section" v-if="equipment.warrantyMonths || equipment.serviceContractNumber">
+        <section v-if="equipment.warrantyMonths || equipment.serviceContractNumber" class="detail-section">
           <h2>Гарантия и обслуживание</h2>
           <dl class="info-grid">
-            <div class="info-item" v-if="equipment.warrantyMonths">
+            <div v-if="equipment.warrantyMonths" class="info-item">
               <dt>Гарантийный срок</dt>
               <dd>{{ equipment.warrantyMonths }} мес.</dd>
             </div>
-            <div class="info-item" v-if="equipment.serviceContractNumber">
+            <div v-if="equipment.serviceContractNumber" class="info-item">
               <dt>Номер сервисного контракта</dt>
               <dd>{{ equipment.serviceContractNumber }}</dd>
             </div>
-            <div class="info-item" v-if="equipment.lastMaintenanceDate">
+            <div v-if="equipment.lastMaintenanceDate" class="info-item">
               <dt>Последнее ТО</dt>
               <dd>{{ formatDate(equipment.lastMaintenanceDate) }}</dd>
             </div>
-            <div class="info-item" v-if="equipment.nextMaintenanceDate">
+            <div v-if="equipment.nextMaintenanceDate" class="info-item">
               <dt>Следующее ТО</dt>
               <dd>{{ formatDate(equipment.nextMaintenanceDate) }}</dd>
             </div>
-            <div class="info-item full-width" v-if="equipment.maintenanceNotes">
+            <div v-if="equipment.maintenanceNotes" class="info-item full-width">
               <dt>Примечания по обслуживанию</dt>
               <dd>{{ equipment.maintenanceNotes }}</dd>
             </div>
           </dl>
         </section>
 
-        <!-- Установка -->
-        <section class="detail-section" v-if="equipment.installationAddress || equipment.installationDate">
+        <section v-if="equipment.installationAddress || equipment.installationDate" class="detail-section">
           <h2>Установка</h2>
           <dl class="info-grid">
-            <div class="info-item" v-if="equipment.installationAddress">
+            <div v-if="equipment.installationAddress" class="info-item">
               <dt>Адрес установки</dt>
               <dd>{{ equipment.installationAddress }}</dd>
             </div>
-            <div class="info-item" v-if="equipment.installationDate">
+            <div v-if="equipment.installationDate" class="info-item">
               <dt>Дата установки</dt>
               <dd>{{ formatDate(equipment.installationDate) }}</dd>
             </div>
@@ -186,12 +179,11 @@
       </div>
     </template>
 
-    <!-- Модальное окно смены статуса -->
     <div v-if="showStatusModal" class="modal-overlay" @click="showStatusModal = false">
       <div class="modal-content modal-sm" @click.stop>
         <header class="modal-header">
           <h2>Сменить статус</h2>
-          <button @click="showStatusModal = false" class="btn-close">&times;</button>
+          <button class="btn-close" @click="showStatusModal = false">&times;</button>
         </header>
         <div class="modal-body">
           <div class="form-group">
@@ -206,22 +198,21 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button @click="showStatusModal = false" class="btn btn-secondary">Отмена</button>
-          <button @click="changeStatus" class="btn btn-primary" :disabled="submitting">
+          <button class="btn btn-secondary" @click="showStatusModal = false">Отмена</button>
+          <button class="btn btn-primary" :disabled="submitting" @click="changeStatus">
             {{ submitting ? 'Сохранение...' : 'Изменить' }}
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Модальное окно редактирования -->
     <div v-if="showEditModal" class="modal-overlay" @click="showEditModal = false">
       <div class="modal-content modal-lg" @click.stop>
         <header class="modal-header">
           <h2>Редактировать оборудование</h2>
-          <button @click="showEditModal = false" class="btn-close">&times;</button>
+          <button class="btn-close" @click="showEditModal = false">&times;</button>
         </header>
-        <form @submit.prevent="saveChanges" class="modal-body">
+        <form class="modal-body" @submit.prevent="saveChanges">
           <h3 class="form-section-title">Основная информация</h3>
           <div class="form-row">
             <div class="form-group">
@@ -381,7 +372,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" @click="showEditModal = false" class="btn btn-secondary">Отмена</button>
+            <button type="button" class="btn btn-secondary" @click="showEditModal = false">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="submitting">
               {{ submitting ? 'Сохранение...' : 'Сохранить' }}
             </button>
@@ -393,6 +384,10 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+import StatusBadge from '@/components/StatusBadge.vue'
+
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { equipmentApi, type Equipment, type EquipmentType, type UpdateEquipmentRequest } from '@/types/equipment'
@@ -446,28 +441,6 @@ const formatCurrency = (amount: number) => {
   }).format(amount)
 }
 
-const getStatusClass = (status: string) => {
-  const classes: Record<string, string> = {
-    AVAILABLE: 'badge-success',
-    LEASED: 'badge-primary',
-    MAINTENANCE: 'badge-warning',
-    SOLD: 'badge-info',
-    WRITE_OFF: 'badge-secondary'
-  }
-  return `badge ${classes[status] || 'badge-secondary'}`
-}
-
-const getStatusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    AVAILABLE: 'Доступно',
-    LEASED: 'В лизинге',
-    MAINTENANCE: 'На обслуживании',
-    SOLD: 'Продано',
-    WRITE_OFF: 'Списано'
-  }
-  return labels[status] || status
-}
-
 const getEquipmentTypeLabel = (type?: string) => {
   if (!type) return '—'
   const labels: Record<string, string> = {
@@ -504,7 +477,7 @@ async function changeStatus() {
     await loadEquipment()
   } catch (err) {
     console.error('Ошибка смены статуса:', err)
-    alert('Ошибка при смене статуса')
+    toast.error('Ошибка при смене статуса')
   } finally {
     submitting.value = false
   }
@@ -554,10 +527,10 @@ async function saveChanges() {
     await equipmentApi.updateEquipment(equipment.value.id, editForm.value as UpdateEquipmentRequest)
     showEditModal.value = false
     await loadEquipment()
-    alert('Оборудование успешно обновлено')
+    toast.success('Оборудование успешно обновлено')
   } catch (err) {
     console.error('Ошибка сохранения:', err)
-    alert('Ошибка при сохранении изменений')
+    toast.error('Ошибка при сохранении изменений')
   } finally {
     submitting.value = false
   }
@@ -573,7 +546,7 @@ async function confirmDelete() {
     router.push('/equipment')
   } catch (err) {
     console.error('Ошибка удаления:', err)
-    alert('Ошибка при удалении оборудования')
+    toast.error('Ошибка при удалении оборудования')
   }
 }
 
@@ -737,7 +710,6 @@ onMounted(() => {
   color: var(--color-accent, #3b82f6);
 }
 
-/* Кнопки */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -810,7 +782,6 @@ onMounted(() => {
   height: 16px;
 }
 
-/* Бейджи */
 .badge {
   display: inline-block;
   padding: 2px 8px;
@@ -825,7 +796,6 @@ onMounted(() => {
 .badge-info { background: #e0f2fe; color: #075985; }
 .badge-secondary { background: #f1f5f9; color: #475569; }
 
-/* Модальные окна */
 .modal-overlay {
   position: fixed;
   top: 0;

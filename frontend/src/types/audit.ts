@@ -29,23 +29,6 @@ export const auditApi = {
     return response.data
   },
 
-  async getLogsWithFilters(
-    filters: {
-      userId?: number
-      action?: string
-      entityType?: string
-      startDate?: string
-      endDate?: string
-    },
-    page: number = 0,
-    size: number = 50
-  ): Promise<AuditLogResponse> {
-    const response = await api.get<AuditLogResponse>('/audit/filter', {
-      params: { ...filters, page, size }
-    })
-    return response.data
-  },
-
   async getLogsByUser(userId: number): Promise<AuditLog[]> {
     const response = await api.get<AuditLog[]>(`/audit/user/${userId}`)
     return response.data

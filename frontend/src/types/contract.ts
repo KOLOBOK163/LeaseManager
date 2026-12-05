@@ -12,7 +12,6 @@ export interface PaymentSchedule {
   status: string
 }
 
-// ✅ ИСПРАВЛЕНО: Добавлены все поля, которые использует ContractDetailView.vue
 export interface Contract {
   id: number
   contractNumber: string
@@ -28,11 +27,9 @@ export interface Contract {
   status: ContractStatus
   createdDate?: string
   description?: string
-  
-  // График платежей
+
   paymentSchedules?: PaymentSchedule[]
-  
-  // Страхование
+
   insurancePolicyNumber?: string
   insuranceCompany?: string
   insurancePremiumAnnual?: number
@@ -80,7 +77,6 @@ export interface ContractStatistics {
   overduePayments: number
 }
 
-// Вспомогательные интерфейсы для выпадающих списков
 export interface Client {
   id: number
   fullName: string

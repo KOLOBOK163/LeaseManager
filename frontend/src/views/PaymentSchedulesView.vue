@@ -15,7 +15,6 @@
       </div>
     </header>
 
-    <!-- Статистика -->
     <div class="stats-grid">
       <div class="stat-card border-success">
         <dt>Всего платежей</dt>
@@ -35,7 +34,6 @@
       </div>
     </div>
 
-    <!-- Таблица платежей -->
     <div class="table-section">
       <div v-if="loading" class="loading-state">
         <div class="loading-spinner"></div>
@@ -71,27 +69,25 @@
               <td>{{ formatMoney(schedule.principalPart) }}</td>
               <td>{{ formatMoney(schedule.interestPart) }}</td>
               <td>
-                <span :class="statusBadgeClass(schedule.status)">
-                  {{ statusLabel(schedule.status) }}
-                </span>
+                <StatusBadge kind="schedule" :value="schedule.status" />
               </td>
               <td class="actions-cell">
-                <button 
-                  v-if="!isPaid(schedule.status) && !isCancelled(schedule.status)" 
-                  class="btn btn-sm btn-success" 
-                  @click="markAsPaid(schedule)"
+                <button
+                  v-if="!isPaid(schedule.status) && !isCancelled(schedule.status)"
+                  class="btn btn-sm btn-success"
                   :disabled="submittingId === schedule.id"
+                  @click="markAsPaid(schedule)"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
                     <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
                   </svg>
                   {{ submittingId === schedule.id ? '...' : 'Оплатить' }}
                 </button>
-                <button 
-                  v-if="!isPaid(schedule.status) && !isCancelled(schedule.status)" 
-                  class="btn btn-sm btn-outline-secondary ms-1" 
-                  @click="cancelSchedule(schedule)"
+                <button
+                  v-if="!isPaid(schedule.status) && !isCancelled(schedule.status)"
+                  class="btn btn-sm btn-outline-secondary ms-1"
                   :disabled="submittingId === schedule.id"
+                  @click="cancelSchedule(schedule)"
                 >
                   Отменить
                 </button>
@@ -113,23 +109,22 @@
       </div>
     </div>
 
-    <!-- Модальное окно оплаты -->
     <div v-if="showPaymentModal" class="modal-overlay" @click="showPaymentModal = false">
       <div class="modal-content modal-sm" @click.stop>
         <header class="modal-header">
           <h2>Подтверждение оплаты</h2>
-          <button @click="showPaymentModal = false" class="btn-close">&times;</button>
+          <button class="btn-close" @click="showPaymentModal = false">&times;</button>
         </header>
         <div class="modal-body">
           <p class="mb-2">Платёж № <strong>{{ selectedSchedule?.periodNumber }}</strong></p>
           <p class="mb-3">Сумма: <strong>{{ formatMoney(selectedSchedule?.totalAmount || 0) }}</strong></p>
           <div class="form-group">
             <label for="paymentComment">Комментарий (необязательно)</label>
-            <textarea id="paymentComment" class="input" v-model="paymentComment" rows="3" placeholder="Введите комментарий"></textarea>
+            <textarea id="paymentComment" v-model="paymentComment" class="input" rows="3" placeholder="Введите комментарий"></textarea>
           </div>
           <div class="modal-footer">
-            <button @click="showPaymentModal = false" class="btn btn-secondary">Отмена</button>
-            <button @click="confirmPayment" class="btn btn-success" :disabled="submitting">
+            <button class="btn btn-secondary" @click="showPaymentModal = false">Отмена</button>
+            <button class="btn btn-success" :disabled="submitting" @click="confirmPayment">
               {{ submitting ? 'Сохранение...' : 'Подтвердить оплату' }}
             </button>
           </div>
@@ -137,14 +132,13 @@
       </div>
     </div>
 
-    <!-- Модальное окно регистрации платежа -->
     <div v-if="showRegisterPaymentModal" class="modal-overlay" @click="showRegisterPaymentModal = false">
       <div class="modal-content" @click.stop>
         <header class="modal-header">
           <h2>Регистрация платежа от лизингополучателя</h2>
-          <button @click="showRegisterPaymentModal = false" class="btn-close">&times;</button>
+          <button class="btn-close" @click="showRegisterPaymentModal = false">&times;</button>
         </header>
-        <form @submit.prevent="submitRegisteredPayment" class="modal-body">
+        <form class="modal-body" @submit.prevent="submitRegisteredPayment">
           <div class="form-group">
             <label for="scheduleId">График платежа *</label>
             <select id="scheduleId" v-model.number="registerForm.scheduleId" class="input" required>
@@ -195,7 +189,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" @click="showRegisterPaymentModal = false" class="btn btn-secondary">Отмена</button>
+            <button type="button" class="btn btn-secondary" @click="showRegisterPaymentModal = false">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="submittingRegister">
               {{ submittingRegister ? 'Сохранение...' : 'Зарегистрировать платёж' }}
             </button>
@@ -207,6 +201,10 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+import StatusBadge from '@/components/StatusBadge.vue'
+
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { paymentScheduleApi, type PaymentSchedule, type MarkAsPaidRequest, type PaymentType, type PaymentMethod } from '@/types/payment-schedule'
@@ -244,10 +242,9 @@ const pendingSchedules = computed(() => {
 const loadSchedules = async () => {
   loading.value = true
   try {
-    // Загружаем график платежей
+
     schedules.value = await paymentScheduleApi.getSchedulesByContractId(contractId.value)
 
-    // Загружаем информацию о договоре для получения номера
     const { contractApi } = await import('@/types/contract')
     const contract = await contractApi.getContractById(contractId.value)
     contractNumber.value = contract.contractNumber
@@ -274,7 +271,7 @@ const confirmPayment = async () => {
     await loadSchedules()
   } catch (error) {
     console.error('Failed to mark as paid:', error)
-    alert('Ошибка при подтверждении оплаты')
+    toast.error('Ошибка при подтверждении оплаты')
   } finally {
     submitting.value = false
   }
@@ -288,7 +285,7 @@ const cancelSchedule = async (schedule: PaymentSchedule) => {
     await loadSchedules()
   } catch (error) {
     console.error('Failed to cancel schedule:', error)
-    alert('Ошибка при отмене платежа')
+    toast.error('Ошибка при отмене платежа')
   } finally {
     submittingId.value = null
   }
@@ -308,16 +305,16 @@ const submitRegisteredPayment = async () => {
       comment: registerForm.comment || undefined
     })
     showRegisterPaymentModal.value = false
-    // Сброс формы
+
     registerForm.scheduleId = 0
     registerForm.amount = 0
     registerForm.documentNumber = ''
     registerForm.comment = ''
     await loadSchedules()
-    alert('Платёж успешно зарегистрирован')
+    toast.success('Платёж успешно зарегистрирован')
   } catch (error) {
     console.error('Failed to register payment:', error)
-    alert('Ошибка при регистрации платежа')
+    toast.error('Ошибка при регистрации платежа')
   } finally {
     submittingRegister.value = false
   }
@@ -333,28 +330,6 @@ const overdueCount = computed(() => schedules.value.filter(s => s.overdue || s.s
 const totalAmount = computed(() => schedules.value.reduce((sum, s) => sum + s.totalAmount, 0))
 const totalPrincipal = computed(() => schedules.value.reduce((sum, s) => sum + s.principalPart, 0))
 const totalInterest = computed(() => schedules.value.reduce((sum, s) => sum + s.interestPart, 0))
-
-const statusBadgeClass = (status: string) => {
-  const classes: Record<string, string> = {
-    PENDING: 'badge bg-secondary',
-    PAID: 'badge bg-success',
-    OVERDUE: 'badge bg-danger',
-    PARTIAL: 'badge bg-warning text-dark',
-    CANCELLED: 'badge bg-dark'
-  }
-  return classes[status] || 'badge bg-secondary'
-}
-
-const statusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    PENDING: 'Ожидает',
-    PAID: 'Оплачен',
-    OVERDUE: 'Просрочен',
-    PARTIAL: 'Частично',
-    CANCELLED: 'Отменен'
-  }
-  return labels[status] || status
-}
 
 const formatMoney = (amount: number) => {
   return new Intl.NumberFormat('ru-RU', {
@@ -503,7 +478,6 @@ onMounted(() => {
 .mb-2 { margin-bottom: var(--spacing-2, 0.5rem); }
 .mb-3 { margin-bottom: var(--spacing-3, 0.75rem); }
 
-/* Кнопки */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -557,7 +531,6 @@ onMounted(() => {
   font-size: var(--font-size-xs, 0.75rem);
 }
 
-/* Бейджи */
 .badge {
   display: inline-block;
   padding: 2px 8px;
@@ -571,7 +544,6 @@ onMounted(() => {
 .badge-error { background: #fee2e2; color: #991b1b; }
 .badge-dark { background: #334155; color: #f8fafc; }
 
-/* Модальные окна */
 .modal-overlay {
   position: fixed;
   top: 0;

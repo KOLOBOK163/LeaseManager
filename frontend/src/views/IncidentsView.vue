@@ -2,12 +2,11 @@
   <div class="incidents-page">
     <header class="page-header">
       <h1>Инциденты с оборудованием</h1>
-      <button @click="showCreateModal = true" class="btn btn-primary">
+      <button class="btn btn-primary" @click="showCreateModal = true">
         Зарегистрировать инцидент
       </button>
     </header>
 
-    <!-- Фильтры -->
     <div class="filters-section">
       <div class="filters-grid">
         <div class="form-group">
@@ -45,14 +44,13 @@
         </div>
 
         <div class="form-group filter-actions">
-          <button @click="resetFilters" class="btn btn-secondary w-full">
+          <button class="btn btn-secondary w-full" @click="resetFilters">
             Сбросить
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Список инцидентов -->
     <div v-if="loading" class="loading-state">
       <div class="loading-spinner"></div>
     </div>
@@ -68,9 +66,7 @@
             {{ getIncidentTypeLabel(incident.incidentType) }}
             <span v-if="incident.critical" class="badge bg-danger ms-2">Критический</span>
           </h3>
-          <span :class="getStatusClass(incident.status)">
-            {{ getStatusLabel(incident.status) }}
-          </span>
+          <StatusBadge kind="incident" :value="incident.status" />
         </div>
 
         <dl class="incident-info">
@@ -95,33 +91,32 @@
         <p v-if="incident.description" class="incident-description">{{ incident.description }}</p>
 
         <div class="incident-actions">
-          <button @click="viewIncident(incident)" class="btn btn-secondary btn-sm">
+          <button class="btn btn-secondary btn-sm" @click="viewIncident(incident)">
             Подробнее
           </button>
           <button
             v-if="incident.requiresCompensation && !incident.compensationAmount"
-            @click="calculateCompensation(incident.id)"
-            class="btn btn-warning btn-sm">
+            class="btn btn-warning btn-sm"
+            @click="calculateCompensation(incident.id)">
             Рассчитать компенсацию
           </button>
           <button
             v-if="incident.status !== 'RESOLVED' && incident.status !== 'CLOSED'"
-            @click="resolveIncident(incident)"
-            class="btn btn-success btn-sm">
+            class="btn btn-success btn-sm"
+            @click="resolveIncident(incident)">
             Закрыть
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Модальное окно создания инцидента -->
     <div v-if="showCreateModal" class="modal-overlay" @click="closeModal">
       <div class="modal-content" @click.stop>
         <header class="modal-header">
           <h2>Зарегистрировать инцидент</h2>
-          <button @click="closeModal" class="btn-close">&times;</button>
+          <button class="btn-close" @click="closeModal">&times;</button>
         </header>
-        <form @submit.prevent="createIncident" class="modal-body">
+        <form class="modal-body" @submit.prevent="createIncident">
           <div class="form-group">
             <label for="equipmentId">Оборудование *</label>
             <select id="equipmentId" v-model.number="newIncident.equipmentId" class="input" required>
@@ -186,7 +181,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
+            <button type="button" class="btn btn-secondary" @click="closeModal">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="saving">
               {{ saving ? 'Регистрация...' : 'Зарегистрировать' }}
             </button>
@@ -195,12 +190,11 @@
       </div>
     </div>
 
-    <!-- Модальное окно деталей инцидента -->
     <div v-if="showDetailsModal && selectedIncident" class="modal-overlay" @click="closeDetailsModal">
       <div class="modal-content modal-large" @click.stop>
         <header class="modal-header">
           <h2>Детали инцидента #{{ selectedIncident.id }}</h2>
-          <button @click="closeDetailsModal" class="btn-close">&times;</button>
+          <button class="btn-close" @click="closeDetailsModal">&times;</button>
         </header>
         <div class="modal-body">
           <div class="details-grid">
@@ -215,9 +209,7 @@
             <div class="detail-item">
               <dt>Статус</dt>
               <dd>
-                <span :class="getStatusClass(selectedIncident.status)">
-                  {{ getStatusLabel(selectedIncident.status) }}
-                </span>
+                <StatusBadge kind="incident" :value="selectedIncident.status" />
               </dd>
             </div>
 
@@ -226,7 +218,7 @@
               <dd>{{ selectedIncident.equipmentName }}</dd>
             </div>
 
-            <div class="detail-item" v-if="selectedIncident.contractNumber">
+            <div v-if="selectedIncident.contractNumber" class="detail-item">
               <dt>Договор</dt>
               <dd>{{ selectedIncident.contractNumber }}</dd>
             </div>
@@ -241,12 +233,12 @@
               <dd>{{ getResponsibleLabel(selectedIncident.responsibleParty) }}</dd>
             </div>
 
-            <div class="detail-item" v-if="selectedIncident.estimatedCost">
+            <div v-if="selectedIncident.estimatedCost" class="detail-item">
               <dt>Оценочный ущерб</dt>
               <dd>{{ formatCurrency(selectedIncident.estimatedCost) }}</dd>
             </div>
 
-            <div class="detail-item" v-if="selectedIncident.compensationAmount">
+            <div v-if="selectedIncident.compensationAmount" class="detail-item">
               <dt>Сумма компенсации</dt>
               <dd class="text-success">{{ formatCurrency(selectedIncident.compensationAmount) }}</dd>
             </div>
@@ -256,14 +248,14 @@
               <dd>{{ selectedIncident.description }}</dd>
             </div>
 
-            <div class="detail-item full-width" v-if="selectedIncident.resolutionNotes">
+            <div v-if="selectedIncident.resolutionNotes" class="detail-item full-width">
               <dt>Примечания к решению</dt>
               <dd class="text-muted">{{ selectedIncident.resolutionNotes }}</dd>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button @click="closeDetailsModal" class="btn btn-secondary">Закрыть</button>
+          <button class="btn btn-secondary" @click="closeDetailsModal">Закрыть</button>
         </div>
       </div>
     </div>
@@ -271,6 +263,10 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+import StatusBadge from '@/components/StatusBadge.vue'
+
 import { ref, computed, onMounted } from 'vue'
 import { incidentApi } from '@/api/incident'
 import { equipmentApi } from '@/types/equipment'
@@ -342,30 +338,6 @@ const getIncidentTypeLabel = (type: string) => {
   return labels[type] || type
 }
 
-const getStatusClass = (status: string) => {
-  const classes: Record<string, string> = {
-    REPORTED: 'badge bg-info',
-    UNDER_INVESTIGATION: 'badge bg-warning text-dark',
-    IN_REPAIR: 'badge bg-primary',
-    RESOLVED: 'badge bg-success',
-    CLOSED: 'badge bg-secondary',
-    CANCELLED: 'badge bg-danger'
-  }
-  return classes[status] || 'badge bg-secondary'
-}
-
-const getStatusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    REPORTED: 'Зарегистрирован',
-    UNDER_INVESTIGATION: 'Расследуется',
-    IN_REPAIR: 'В ремонте',
-    RESOLVED: 'Решён',
-    CLOSED: 'Закрыт',
-    CANCELLED: 'Отменён'
-  }
-  return labels[status] || status
-}
-
 const getResponsibleLabel = (responsible: string) => {
   const labels: Record<string, string> = {
     LESSOR: 'Лизингодатель',
@@ -407,7 +379,7 @@ async function createIncident() {
     await loadIncidents()
   } catch (error) {
     console.error('Ошибка создания инцидента:', error)
-    alert('Ошибка при регистрации инцидента')
+    toast.error('Ошибка при регистрации инцидента')
   } finally {
     saving.value = false
   }
@@ -421,17 +393,17 @@ function viewIncident(incident: Incident) {
 async function calculateCompensation(id: number) {
   try {
     const response = await incidentApi.calculateCompensation(id)
-    alert(`Расчётная компенсация: ${formatCurrency(response.data)}`)
+    toast.info(`Расчётная компенсация: ${formatCurrency(response.data)}`)
     await loadIncidents()
   } catch (error) {
     console.error('Ошибка расчёта компенсации:', error)
-    alert('Ошибка при расчёте компенсации')
+    toast.error('Ошибка при расчёте компенсации')
   }
 }
 
 async function resolveIncident(incident: Incident) {
   if (!confirm(`Закрыть инцидент "${getIncidentTypeLabel(incident.incidentType)}"?`)) return
-  
+
   try {
     await incidentApi.updateIncident(incident.id, {
       status: 'RESOLVED' as IncidentStatus,
@@ -440,7 +412,7 @@ async function resolveIncident(incident: Incident) {
     await loadIncidents()
   } catch (error) {
     console.error('Ошибка закрытия инцидента:', error)
-    alert('Ошибка при закрытии инцидента')
+    toast.error('Ошибка при закрытии инцидента')
   }
 }
 

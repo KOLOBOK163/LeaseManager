@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { handleCallback, getCurrentUser } from '@/lib/oidc'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -19,6 +20,12 @@ const router = createRouter({
       path: '/register',
       name: 'Register',
       component: () => import('@/views/RegisterView.vue'),
+      meta: { guest: true }
+    },
+    {
+      path: '/callback',
+      name: 'Callback',
+      component: () => import('@/views/CallbackView.vue'),
       meta: { guest: true }
     },
     {
@@ -93,11 +100,17 @@ const router = createRouter({
       component: () => import('@/views/IncidentsView.vue'),
       meta: { requiresAuth: true }
     },
-    // Клиентский портал
+
     {
       path: '/client-portal',
       name: 'ClientPortal',
-      component: () => import('@/views/ClientPortalView.vue'),
+      component: () => import('@/views/ClientPortal/ClientPortalProfileView.vue'),
+      meta: { requiresAuth: true, requiresClient: true }
+    },
+    {
+      path: '/client-portal/profile',
+      name: 'ClientPortalProfile',
+      component: () => import('@/views/ClientPortal/ClientPortalProfileView.vue'),
       meta: { requiresAuth: true, requiresClient: true }
     },
     {
@@ -109,7 +122,6 @@ const router = createRouter({
   ]
 })
 
-// Навигационный хук для защиты роутов
 router.beforeEach((to, _from, next) => {
   const authStore = useAuthStore()
   authStore.initAuth()
@@ -126,17 +138,17 @@ router.beforeEach((to, _from, next) => {
   if (to.meta.requiresAuth && !isAuthenticated) {
     next('/login')
   } else if (to.meta.guest && isAuthenticated) {
-    // Перенаправление после логина в зависимости от роли
+
     if (userRole === 'CLIENT') {
       next('/client-portal')
     } else {
       next('/dashboard')
     }
   } else if (to.meta.requiresAdmin && userRole !== 'ADMIN') {
-    // Доступ только для администраторов
+
     next('/dashboard')
   } else if (to.meta.requiresClient && userRole !== 'CLIENT') {
-    // Доступ только для клиентов
+
     next('/dashboard')
   } else {
     next()

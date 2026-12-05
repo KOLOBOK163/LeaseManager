@@ -12,13 +12,11 @@
       </div>
     </header>
 
-    <!-- Загрузка -->
     <div v-if="loading" class="loading-state">
       <div class="loading-spinner"></div>
       <p>Загрузка оборудования</p>
     </div>
 
-    <!-- Ошибка -->
     <div v-else-if="error" class="error-state">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
@@ -26,10 +24,9 @@
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
       <p class="error-message">{{ error }}</p>
-      <button @click="loadEquipment" class="btn-retry">Повторить</button>
+      <button class="btn-retry" @click="loadEquipment">Повторить</button>
     </div>
 
-    <!-- Оборудование -->
     <main v-else-if="equipment.length > 0" class="equipment-list">
       <article
         v-for="item in equipment"
@@ -71,7 +68,6 @@
       </article>
     </main>
 
-    <!-- Пустое состояние -->
     <div v-else class="empty-state">
       <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <rect x="2" y="7" width="20" height="15" rx="2"/>
@@ -140,7 +136,7 @@ onMounted(() => {
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
   --spacing-unit: 8px;
-  
+
   font-family: 'Inter', system-ui, sans-serif;
   max-width: 1200px;
   margin: 0 auto;
@@ -148,7 +144,6 @@ onMounted(() => {
   color: var(--color-text);
 }
 
-/* Header */
 .portal-header {
   margin-bottom: calc(var(--spacing-unit) * 6);
   padding-bottom: calc(var(--spacing-unit) * 4);
@@ -190,7 +185,6 @@ onMounted(() => {
   text-transform: lowercase;
 }
 
-/* Loading */
 .loading-state {
   display: flex;
   flex-direction: column;
@@ -219,7 +213,6 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Error */
 .error-state {
   display: flex;
   flex-direction: column;
@@ -261,7 +254,6 @@ onMounted(() => {
   transform: translateY(1px);
 }
 
-/* Equipment List */
 .equipment-list {
   display: grid;
   gap: calc(var(--spacing-unit) * 3);
@@ -310,7 +302,6 @@ onMounted(() => {
   letter-spacing: 0.01em;
 }
 
-/* Specs */
 .item-specs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -340,7 +331,6 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Action */
 .item-action {
   display: flex;
   align-items: center;
@@ -361,7 +351,6 @@ onMounted(() => {
   letter-spacing: 0.01em;
 }
 
-/* Empty State */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -392,7 +381,6 @@ onMounted(() => {
   line-height: 1.5;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .portal {
     padding: calc(var(--spacing-unit) * 3);

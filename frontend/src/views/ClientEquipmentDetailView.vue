@@ -1,7 +1,7 @@
 <template>
   <div class="detail-page">
     <nav class="breadcrumb">
-      <button @click="goBack" class="back-link">
+      <button class="back-link" @click="goBack">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="19" y1="12" x2="5" y2="12"/>
           <polyline points="12 19 5 12 12 5"/>
@@ -10,13 +10,11 @@
       </button>
     </nav>
 
-    <!-- Загрузка -->
     <div v-if="loading" class="loading-state">
       <div class="loading-spinner"></div>
       <p>Загрузка</p>
     </div>
 
-    <!-- Ошибка -->
     <div v-else-if="error" class="error-state">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
@@ -24,10 +22,9 @@
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
       <p>{{ error }}</p>
-      <button @click="loadEquipment" class="btn-retry">Повторить</button>
+      <button class="btn-retry" @click="loadEquipment">Повторить</button>
     </div>
 
-    <!-- Контент -->
     <article v-else-if="equipment" class="equipment-detail">
       <header class="detail-header">
         <div class="header-content">
@@ -115,7 +112,7 @@ onMounted(() => {
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
   --spacing-unit: 8px;
-  
+
   font-family: 'Inter', system-ui, sans-serif;
   max-width: 900px;
   margin: 0 auto;
@@ -123,7 +120,6 @@ onMounted(() => {
   color: var(--color-text);
 }
 
-/* Breadcrumb */
 .breadcrumb {
   margin-bottom: calc(var(--spacing-unit) * 4);
 }
@@ -147,7 +143,6 @@ onMounted(() => {
   gap: calc(var(--spacing-unit) * 1.5);
 }
 
-/* Loading */
 .loading-state {
   display: flex;
   flex-direction: column;
@@ -176,7 +171,6 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Error */
 .error-state {
   display: flex;
   flex-direction: column;
@@ -212,7 +206,6 @@ onMounted(() => {
   background: var(--color-accent-hover);
 }
 
-/* Detail */
 .equipment-detail {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -248,7 +241,6 @@ onMounted(() => {
   letter-spacing: 0.01em;
 }
 
-/* Section */
 .detail-section {
   margin-bottom: calc(var(--spacing-unit) * 5);
 }
@@ -266,7 +258,6 @@ onMounted(() => {
   margin: 0 0 calc(var(--spacing-unit) * 3) 0;
 }
 
-/* Specs */
 .specs-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -295,7 +286,6 @@ onMounted(() => {
   letter-spacing: -0.01em;
 }
 
-/* Description */
 .description {
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -304,7 +294,6 @@ onMounted(() => {
   max-width: 65ch;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .detail-page {
     padding: calc(var(--spacing-unit) * 3);

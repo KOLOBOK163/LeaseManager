@@ -2,16 +2,16 @@
   <div class="clients-page">
     <header class="page-header">
       <h1>Клиенты</h1>
-      <button @click="openCreateModal" class="btn btn-primary">Добавить клиента</button>
+      <button class="btn btn-primary" @click="openCreateModal">Добавить клиента</button>
     </header>
 
     <div class="search-bar">
       <input
-        type="search"
         v-model="searchQuery"
-        @input="debouncedSearch"
+        type="search"
         placeholder="Поиск по ФИО, наименованию, телефону, email, ИНН..."
         class="input"
+        @input="debouncedSearch"
       />
     </div>
 
@@ -47,13 +47,24 @@
               </span>
             </td>
             <td class="text-end actions-cell" @click.stop>
-              <button @click="editClient(client)" class="btn-icon" title="Редактировать">
+              <button
+                class="btn-icon"
+                title="Отправить приглашение"
+                :disabled="invitingId === client.id"
+                @click="sendInvite(client)"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+              </button>
+              <button class="btn-icon" title="Редактировать" @click="editClient(client)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                 </svg>
               </button>
-              <button @click="deleteClient(client)" class="btn-icon btn-icon-danger" title="Удалить">
+              <button class="btn-icon btn-icon-danger" title="Удалить" @click="deleteClient(client)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="3 6 5 6 21 6"/>
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -75,15 +86,13 @@
       <p>Клиенты не найдены</p>
     </div>
 
-    <!-- Модальное окно создания/редактирования клиента -->
     <div v-if="showCreateModal || showEditModal" class="modal-overlay" @click="closeModal">
       <div class="modal-content" @click.stop>
         <header class="modal-header">
           <h2>{{ showCreateModal ? 'Новый клиент' : 'Редактирование клиента' }}</h2>
-          <button @click="closeModal" class="btn-close">&times;</button>
+          <button class="btn-close" @click="closeModal">&times;</button>
         </header>
-        <form @submit.prevent="submitForm" class="modal-body">
-          <!-- Общая информация -->
+        <form class="modal-body" @submit.prevent="submitForm">
           <h3 class="form-section-title">Общая информация</h3>
           <div class="form-row">
             <div class="form-group">
@@ -115,22 +124,21 @@
           <div class="form-row">
             <div class="form-group">
               <label for="inn">ИНН</label>
-              <input 
-                id="inn" 
-                v-model="form.inn" 
-                type="text" 
-                class="input" 
+              <input
+                id="inn"
+                v-model="form.inn"
+                type="text"
+                class="input"
                 :placeholder="form.clientType === 'INDIVIDUAL' ? '12 цифр' : '10 цифр'"
                 :maxlength="form.clientType === 'INDIVIDUAL' ? 12 : 10"
               />
             </div>
-            <div class="form-group" v-if="form.clientType === 'LEGAL_ENTITY'">
+            <div v-if="form.clientType === 'LEGAL_ENTITY'" class="form-group">
               <label for="kpp">КПП</label>
               <input id="kpp" v-model="form.kpp" type="text" class="input" placeholder="9 цифр" maxlength="9" />
             </div>
           </div>
 
-          <!-- Поля для физических лиц -->
           <template v-if="form.clientType === 'INDIVIDUAL'">
             <h3 class="form-section-title">Паспортные данные</h3>
             <div class="form-row">
@@ -167,7 +175,6 @@
             </div>
           </template>
 
-          <!-- Поля для юридических лиц -->
           <template v-if="form.clientType === 'LEGAL_ENTITY'">
             <h3 class="form-section-title">Реквизиты организации</h3>
             <div class="form-group">
@@ -196,7 +203,6 @@
             </div>
           </template>
 
-          <!-- Банковские реквизиты (для всех) -->
           <h3 class="form-section-title">Банковские реквизиты</h3>
           <div class="form-row">
             <div class="form-group">
@@ -214,7 +220,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
+            <button type="button" class="btn btn-secondary" @click="closeModal">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="saving">
               {{ saving ? 'Сохранение...' : 'Сохранить' }}
             </button>
@@ -226,10 +232,13 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { clientApi, type Client, type CreateClientRequest, type UpdateClientRequest } from '@/types/client'
-import { scoringApi } from '@/types/scoring' // <-- scoringApi импортируется отсюда!
+import { scoringApi } from '@/types/scoring'
 
 const router = useRouter()
 const clients = ref<Client[]>([])
@@ -240,14 +249,13 @@ const showEditModal = ref(false)
 const saving = ref(false)
 const editingClientId = ref<number | null>(null)
 
-// Инициализация формы всеми возможными полями из CreateClientRequest
 const form = ref<CreateClientRequest>({
   fullName: '',
   clientType: 'INDIVIDUAL',
   inn: '',
   phoneNumber: '',
   email: '',
-  // Физ. лица
+
   passportSeries: '',
   passportNumber: '',
   passportIssuedBy: '',
@@ -255,21 +263,21 @@ const form = ref<CreateClientRequest>({
   passportDepartmentCode: '',
   registrationAddress: '',
   birthDate: '',
-  // Юр. лица
+
   companyName: '',
   kpp: '',
   ogrn: '',
   legalAddress: '',
   actualAddress: '',
   contactPersonPosition: '',
-  // Банковские
+
   bankAccount: '',
   bik: '',
   bankName: ''
 })
 
 const getTypeClass = (type: string) => {
-  // Адаптировано под новую дизайн-систему (можно заменить на ваши CSS классы бейджей)
+
   return type === 'INDIVIDUAL' ? 'badge badge-info' : 'badge badge-primary'
 }
 
@@ -307,6 +315,24 @@ function debouncedSearch() {
   }, 300)
 }
 
+const invitingId = ref<number | null>(null)
+
+async function sendInvite(client: Client) {
+  if (!client.email) {
+    toast.warning(`У клиента "${client.fullName}" не указан email`)
+    return
+  }
+  invitingId.value = client.id
+  try {
+    await clientApi.inviteClient(client.id)
+    toast.success(`Приглашение отправлено на ${client.email}`)
+  } catch (error: any) {
+    toast.error(error.response?.data?.message || 'Не удалось отправить приглашение')
+  } finally {
+    invitingId.value = null
+  }
+}
+
 function openCreateModal() {
   showCreateModal.value = true
   showEditModal.value = false
@@ -318,8 +344,7 @@ function editClient(client: Client) {
   showEditModal.value = true
   showCreateModal.value = false
   editingClientId.value = client.id
-  
-  // Заполняем форму всеми полями, обрабатывая возможные null
+
   form.value = {
     fullName: client.fullName,
     clientType: client.clientType,
@@ -352,29 +377,28 @@ async function submitForm() {
       await clientApi.updateClient(editingClientId.value, form.value as UpdateClientRequest)
     } else {
       const createdClient = await clientApi.createClient(form.value)
-      
-      // ВОССТАНОВЛЕНО: Проверка скоринга после создания
+
       try {
-        await new Promise(resolve => setTimeout(resolve, 500)) // Небольшая задержка для бэкенда
+        await new Promise(resolve => setTimeout(resolve, 500))
         const scoring = await scoringApi.getLatestScoring(createdClient.id)
-        
+
         if (scoring.status === 'MANUAL_REVIEW') {
-          alert(`⚠️ Клиент "${createdClient.fullName}" требует ручной проверки!\nСкоринговый балл: ${scoring.score}\nСтатус: Требует проверки менеджером`)
+          toast.warning(`Клиент "${createdClient.fullName}" требует ручной проверки!\nСкоринговый балл: ${scoring.score}\nСтатус: Требует проверки менеджером`)
         } else if (scoring.status === 'REJECTED') {
-          alert(`❌ Клиент "${createdClient.fullName}" отклонён системой скоринга.\nСкоринговый балл: ${scoring.score}\nПричина: ${scoring.rejectionReason || 'Недостаточный балл'}`)
+          toast.error(`Клиент "${createdClient.fullName}" отклонён системой скоринга.\nСкоринговый балл: ${scoring.score}\nПричина: ${scoring.rejectionReason || 'Недостаточный балл'}`)
         } else if (scoring.status === 'AUTO_APPROVED') {
-          alert(`✅ Клиент "${createdClient.fullName}" автоматически одобрен!\nСкоринговый балл: ${scoring.score}`)
+          toast.success(`Клиент "${createdClient.fullName}" автоматически одобрен!\nСкоринговый балл: ${scoring.score}`)
         }
       } catch (scoringError) {
         console.error('Failed to check scoring:', scoringError)
       }
     }
-    
+
     closeModal()
     await loadClients(searchQuery.value || undefined)
   } catch (error) {
     console.error('Ошибка сохранения клиента:', error)
-    alert('Ошибка при сохранении клиента. Проверьте корректность ИНН и банковских реквизитов.')
+    toast.error('Ошибка при сохранении клиента. Проверьте корректность ИНН и банковских реквизитов.')
   } finally {
     saving.value = false
   }
@@ -387,7 +411,7 @@ async function deleteClient(client: Client) {
     await loadClients(searchQuery.value || undefined)
   } catch (error) {
     console.error('Ошибка удаления клиента:', error)
-    alert('Ошибка при удалении клиента')
+    toast.error('Ошибка при удалении клиента')
   }
 }
 
@@ -591,7 +615,6 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Бейджи */
 .badge {
   display: inline-block;
   padding: 2px 8px;
@@ -602,7 +625,6 @@ onMounted(() => {
 .badge-primary { background: #dbeafe; color: #1e40af; }
 .badge-info { background: #e0f2fe; color: #075985; }
 
-/* Модальное окно */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -773,12 +795,12 @@ onMounted(() => {
   .form-row {
     grid-template-columns: 1fr;
   }
-  
+
   .modal-content {
     max-height: 100vh;
     border-radius: 0;
   }
-  
+
   .modal-header, .modal-footer {
     border-radius: 0;
   }

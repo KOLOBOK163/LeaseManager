@@ -3,7 +3,7 @@
     <header class="page-header">
       <h1>Договоры</h1>
       <div class="header-actions">
-        <button class="btn btn-outline" @click="handleExportAll" :disabled="exportingAll">
+        <button class="btn btn-outline" :disabled="exportingAll" @click="handleExportAll">
           <span v-if="exportingAll" class="spinner-sm"></span>
           <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
             <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
@@ -11,7 +11,7 @@
           </svg>
           Экспорт
         </button>
-        <button @click="openCreateModal" class="btn btn-primary">
+        <button class="btn btn-primary" @click="openCreateModal">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
             <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
           </svg>
@@ -23,15 +23,15 @@
     <div class="filters-bar">
       <div class="search-group">
         <input
-          type="search"
           v-model="searchQuery"
-          @input="debouncedSearch"
+          type="search"
           placeholder="Поиск по номеру, клиенту, оборудованию..."
           class="input"
+          @input="debouncedSearch"
         />
       </div>
       <div class="filter-group">
-        <select v-model="selectedStatus" @change="loadContracts" class="input">
+        <select v-model="selectedStatus" class="input" @change="loadContracts">
           <option value="">Все статусы</option>
           <option value="DRAFT">Черновик</option>
           <option value="ACTIVE">Активен</option>
@@ -72,22 +72,20 @@
             <td>{{ formatMoney(contract.totalAmount) }}</td>
             <td>{{ formatDate(contract.startDate) }} — {{ formatDate(contract.endDate) }}</td>
             <td>
-              <span :class="statusBadgeClass(contract.status)">
-                {{ statusLabel(contract.status) }}
-              </span>
+              <StatusBadge kind="contract" :value="contract.status" />
             </td>
             <td class="text-end actions-cell">
-              <button @click="showChangeStatusModal(contract)" class="btn-icon" title="Сменить статус">
+              <button class="btn-icon" title="Сменить статус" @click="showChangeStatusModal(contract)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M8 1a2 2 0 0 1 2 2v2H6V3a2 2 0 0 1 2-2zm3 4V3a3 3 0 1 0-6 0v2H3.36a1.5 1.5 0 0 0-1.483 1.277L.85 13.13A1.5 1.5 0 0 0 2.34 15h11.32a1.5 1.5 0 0 0 1.488-1.87l-1.04-4.853A1.5 1.5 0 0 0 12.64 5H11zm-4 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
                 </svg>
               </button>
-              <button @click="editContract(contract)" class="btn-icon" title="Редактировать">
+              <button class="btn-icon" title="Редактировать" @click="editContract(contract)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
                 </svg>
               </button>
-              <button @click="deleteContract(contract)" class="btn-icon btn-icon-danger" title="Удалить">
+              <button class="btn-icon btn-icon-danger" title="Удалить" @click="deleteContract(contract)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
                   <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
@@ -110,14 +108,13 @@
       <p>Договоры не найдены</p>
     </div>
 
-    <!-- Модальное окно создания/редактирования -->
     <div v-if="showCreateModal || showEditModal" class="modal-overlay" @click="closeModal">
       <div class="modal-content modal-lg" @click.stop>
         <header class="modal-header">
           <h2>{{ showCreateModal ? 'Новый договор' : 'Редактирование договора' }}</h2>
-          <button @click="closeModal" class="btn-close">&times;</button>
+          <button class="btn-close" @click="closeModal">&times;</button>
         </header>
-        <form @submit.prevent="submitForm" class="modal-body">
+        <form class="modal-body" @submit.prevent="submitForm">
           <div class="form-row">
             <div class="form-group">
               <label for="contractNumber">Номер договора</label>
@@ -138,10 +135,10 @@
           <div class="form-row">
             <div class="form-group">
               <label for="equipmentId">Оборудование *</label>
-              <select id="equipmentId" v-model.number="form.equipmentId" @change="onEquipmentChange" class="input" required>
+              <select id="equipmentId" v-model.number="form.equipmentId" class="input" required @change="onEquipmentChange">
                 <option value="" disabled>Выберите оборудование</option>
                 <option v-for="eq in equipment" :key="eq.id" :value="eq.id">
-                  {{ eq.name }} ({{ statusLabel(eq.status) }})
+                  {{ eq.name }} ({{ statusLabel('equipment', eq.status) }})
                 </option>
               </select>
             </div>
@@ -199,7 +196,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
+            <button type="button" class="btn btn-secondary" @click="closeModal">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="submitting">
               {{ submitting ? 'Сохранение...' : 'Сохранить' }}
             </button>
@@ -208,12 +205,11 @@
       </div>
     </div>
 
-    <!-- Модальное окно смены статуса -->
     <div v-if="showStatusModal" class="modal-overlay" @click="showStatusModal = false">
       <div class="modal-content modal-sm" @click.stop>
         <header class="modal-header">
           <h2>Смена статуса</h2>
-          <button @click="showStatusModal = false" class="btn-close">&times;</button>
+          <button class="btn-close" @click="showStatusModal = false">&times;</button>
         </header>
         <div class="modal-body">
           <p class="modal-contract-number"><strong>{{ selectedContract?.contractNumber }}</strong></p>
@@ -229,8 +225,8 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button @click="showStatusModal = false" class="btn btn-secondary">Отмена</button>
-          <button @click="submitStatusChange" class="btn btn-primary" :disabled="submittingStatus">
+          <button class="btn btn-secondary" @click="showStatusModal = false">Отмена</button>
+          <button class="btn btn-primary" :disabled="submittingStatus" @click="submitStatusChange">
             {{ submittingStatus ? 'Сохранение...' : 'Применить' }}
           </button>
         </div>
@@ -240,6 +236,11 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+import StatusBadge from '@/components/StatusBadge.vue'
+import { statusLabel } from '@/utils/status'
+
 import { ref, reactive, onMounted, watch } from 'vue'
 import { contractApi, type Contract, type CreateContractRequest, type UpdateContractRequest, type ContractStatus, type Client, type Equipment } from '@/types/contract'
 import { exportApi, downloadFile } from '@/api/export'
@@ -401,13 +402,13 @@ const submitForm = async () => {
         contractNumber: form.contractNumber?.trim() || null
       }
       const createdContract = await contractApi.createContract(requestData)
-      
+
       if (form.periodMonths && form.periodMonths > 0) {
         try {
           await contractApi.generatePaymentSchedule(createdContract.id, form.periodMonths)
         } catch (error) {
           console.error('Ошибка генерации графика платежей:', error)
-          alert('Договор создан, но не удалось сгенерировать график платежей. Вы можете сделать это позже.')
+          toast.warning('Договор создан, но не удалось сгенерировать график платежей. Вы можете сделать это позже.')
         }
       }
     }
@@ -415,7 +416,7 @@ const submitForm = async () => {
     loadContracts()
   } catch (error) {
     console.error('Ошибка сохранения договора:', error)
-    alert('Ошибка при сохранении договора')
+    toast.error('Ошибка при сохранении договора')
   } finally {
     submitting.value = false
   }
@@ -436,7 +437,7 @@ const submitStatusChange = async () => {
     loadContracts()
   } catch (error) {
     console.error('Ошибка смены статуса:', error)
-    alert('Ошибка при смене статуса')
+    toast.error('Ошибка при смене статуса')
   } finally {
     submittingStatus.value = false
   }
@@ -449,7 +450,7 @@ const deleteContract = async (contract: Contract) => {
     loadContracts()
   } catch (error) {
     console.error('Ошибка удаления договора:', error)
-    alert('Ошибка при удалении договора')
+    toast.error('Ошибка при удалении договора')
   }
 }
 
@@ -461,7 +462,7 @@ const handleExportAll = async () => {
     downloadFile(blob, filename)
   } catch (error) {
     console.error('Ошибка экспорта договоров:', error)
-    alert('Ошибка при экспорте договоров')
+    toast.error('Ошибка при экспорте договоров')
   } finally {
     exportingAll.value = false
   }
@@ -484,33 +485,6 @@ const resetForm = () => {
   form.interestRate = undefined
   form.periodMonths = undefined
   form.description = ''
-}
-
-const statusBadgeClass = (status: string) => {
-  const classes: Record<string, string> = {
-    DRAFT: 'badge badge-secondary',
-    ACTIVE: 'badge badge-success',
-    SUSPENDED: 'badge badge-warning',
-    CLOSED: 'badge badge-dark',
-    CANCELLED: 'badge badge-danger'
-  }
-  return classes[status] || 'badge badge-secondary'
-}
-
-const statusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    DRAFT: 'Черновик',
-    ACTIVE: 'Активен',
-    SUSPENDED: 'Приостановлен',
-    CLOSED: 'Закрыт',
-    CANCELLED: 'Отменен',
-    AVAILABLE: 'Доступно',
-    LEASED: 'В лизинге',
-    MAINTENANCE: 'На обслуживании',
-    SOLD: 'Продано',
-    WRITE_OFF: 'Списано'
-  }
-  return labels[status] || status
 }
 
 const formatMoney = (amount: number) => {

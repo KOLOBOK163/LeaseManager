@@ -10,5 +10,10 @@ export const authApi = {
   async register(userData: RegisterRequest): Promise<AuthResponse> {
     const response = await api.post<AuthResponse>('/auth/register', userData)
     return response.data
+  },
+
+  async verifyOidcToken(accessToken: string): Promise<AuthResponse> {
+    const response = await api.post<AuthResponse>('/auth/oidc-verify', { accessToken })
+    return response.data
   }
 }

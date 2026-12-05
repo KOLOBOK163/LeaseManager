@@ -40,7 +40,6 @@ export const paymentScheduleApi = {
   }
 }
 
-// Типы для регистрации платежей
 export type PaymentType = 'PRINCIPAL' | 'INTEREST' | 'PENALTY' | 'ADDITIONAL'
 export type PaymentStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'PARTIAL'
 export type PaymentMethod = 'BANK_TRANSFER' | 'CASH' | 'CARD'

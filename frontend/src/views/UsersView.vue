@@ -2,7 +2,7 @@
   <div class="users-page">
     <header class="page-header">
       <h1>Управление пользователями</h1>
-      <button @click="showCreateModal = true" class="btn">
+      <button class="btn" @click="showCreateModal = true">
         Добавить пользователя
       </button>
     </header>
@@ -47,21 +47,21 @@
             <td class="actions-cell">
               <button
                 :class="user.active ? 'btn-sm btn-warning' : 'btn-sm btn-success'"
-                @click="toggleUserActive(user)"
-                :title="user.active ? 'Заблокировать' : 'Разблокировать'">
+                :title="user.active ? 'Заблокировать' : 'Разблокировать'"
+                @click="toggleUserActive(user)">
                 {{ user.active ? '🔒' : '🔓' }}
               </button>
-              <button @click="showChangePasswordModal(user)" class="btn-sm" title="Сменить пароль">
+              <button class="btn-sm" title="Сменить пароль" @click="showChangePasswordModal(user)">
                 🔑
               </button>
-              <button @click="editUser(user)" class="btn-sm" title="Редактировать">
+              <button class="btn-sm" title="Редактировать" @click="editUser(user)">
                 ✏️
               </button>
               <button
-                @click="confirmDeleteUser(user)"
                 class="btn-sm btn-secondary"
                 title="Удалить"
-                :disabled="user.username === currentUsername">
+                :disabled="user.username === currentUsername"
+                @click="confirmDeleteUser(user)">
                 🗑️
               </button>
             </td>
@@ -70,14 +70,13 @@
       </table>
     </div>
 
-    <!-- Модальное окно создания/редактирования -->
     <div v-if="showCreateModal || showEditModal" class="modal-overlay" @click="closeModal">
       <div class="modal-content" @click.stop>
         <header class="modal-header">
           <h2>{{ showEditModal ? 'Редактирование пользователя' : 'Новый пользователь' }}</h2>
-          <button @click="closeModal" class="btn-close">&times;</button>
+          <button class="btn-close" @click="closeModal">&times;</button>
         </header>
-        <form @submit.prevent="submitForm" class="modal-body">
+        <form class="modal-body" @submit.prevent="submitForm">
           <div class="form-group">
             <label for="username">Имя пользователя *</label>
             <input id="username" v-model="form.username" type="text" class="input" required />
@@ -108,7 +107,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
+            <button type="button" class="btn btn-secondary" @click="closeModal">Отмена</button>
             <button type="submit" class="btn" :disabled="submitting">
               {{ submitting ? 'Сохранение...' : 'Сохранить' }}
             </button>
@@ -117,12 +116,11 @@
       </div>
     </div>
 
-    <!-- Модальное окно смены пароля -->
     <div v-if="showPasswordModal" class="modal-overlay" @click="showPasswordModal = false">
       <div class="modal-content modal-small" @click.stop>
         <header class="modal-header">
           <h2>Смена пароля</h2>
-          <button @click="showPasswordModal = false" class="btn-close">&times;</button>
+          <button class="btn-close" @click="showPasswordModal = false">&times;</button>
         </header>
         <div class="modal-body">
           <p class="mb-3"><strong>{{ selectedUser?.username }}</strong></p>
@@ -133,8 +131,8 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button @click="showPasswordModal = false" class="btn btn-secondary">Отмена</button>
-          <button @click="submitPasswordChange" class="btn" :disabled="submittingPassword">
+          <button class="btn btn-secondary" @click="showPasswordModal = false">Отмена</button>
+          <button class="btn" :disabled="submittingPassword" @click="submitPasswordChange">
             {{ submittingPassword ? 'Изменение...' : 'Изменить пароль' }}
           </button>
         </div>
@@ -144,6 +142,9 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+
 import { ref, computed, reactive, onMounted } from 'vue'
 import { usersApi, type User, type UserRole, type CreateUserRequest, type UpdateUserRequest } from '@/types/user'
 
@@ -158,7 +159,6 @@ const editingUserId = ref<number | null>(null)
 const selectedUser = ref<User | null>(null)
 const newPassword = ref('')
 
-// Получение имени текущего пользователя из localStorage
 const currentUsername = computed(() => {
   const userStr = localStorage.getItem('user')
   if (userStr) {
@@ -186,7 +186,7 @@ const loadUsers = async () => {
     users.value = await usersApi.getAllUsers()
   } catch (error) {
     console.error('Failed to load users:', error)
-    alert('Ошибка при загрузке пользователей')
+    toast.error('Ошибка при загрузке пользователей')
   } finally {
     loading.value = false
   }
@@ -202,7 +202,7 @@ const toggleUserActive = async (user: User) => {
   } catch (error: any) {
     console.error('Failed to toggle user active status:', error)
     const message = error.response?.data?.message || 'Ошибка при изменении статуса пользователя'
-    alert(message)
+    toast.error(message)
   }
 }
 
@@ -238,7 +238,7 @@ const submitForm = async () => {
   } catch (error: any) {
     console.error('Failed to save user:', error)
     const message = error.response?.data?.message || 'Ошибка при сохранении пользователя'
-    alert(message)
+    toast.error(message)
   } finally {
     submitting.value = false
   }
@@ -252,7 +252,7 @@ const showChangePasswordModal = (user: User) => {
 
 const submitPasswordChange = async () => {
   if (!selectedUser.value || newPassword.value.length < 6) {
-    alert('Пароль должен быть не менее 6 символов')
+    toast.warning('Пароль должен быть не менее 6 символов')
     return
   }
 
@@ -260,11 +260,11 @@ const submitPasswordChange = async () => {
   try {
     await usersApi.changePassword(selectedUser.value.id, newPassword.value)
     showPasswordModal.value = false
-    alert('Пароль успешно изменён')
+    toast.success('Пароль успешно изменён')
   } catch (error: any) {
     console.error('Failed to change password:', error)
     const message = error.response?.data?.message || 'Ошибка при смене пароля'
-    alert(message)
+    toast.error(message)
   } finally {
     submittingPassword.value = false
   }
@@ -279,7 +279,7 @@ const confirmDeleteUser = async (user: User) => {
   } catch (error: any) {
     console.error('Failed to delete user:', error)
     const message = error.response?.data?.message || 'Ошибка при удалении пользователя'
-    alert(message)
+    toast.error(message)
   }
 }
 
@@ -489,7 +489,6 @@ onMounted(() => {
   color: var(--color-text-muted);
 }
 
-/* Modal styles */
 .modal-overlay {
   position: fixed;
   top: 0;

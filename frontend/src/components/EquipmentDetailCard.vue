@@ -6,7 +6,6 @@
       </div>
       <div class="card-body">
         <div class="row">
-          <!-- Левая колонка - изображение и основная информация -->
           <div class="col-md-5">
             <div class="equipment-image mb-4">
               <img
@@ -23,9 +22,7 @@
 
             <div class="status-block mb-4">
               <div class="text-muted mb-2">Статус</div>
-              <span :class="statusBadgeClass(equipment.status)" class="fs-5">
-                {{ statusLabel(equipment.status) }}
-              </span>
+              <span class="fs-5"><StatusBadge kind="equipment" :value="equipment.status" /></span>
             </div>
 
             <div class="quick-info">
@@ -57,55 +54,52 @@
             </div>
           </div>
 
-          <!-- Правая колонка - детальные характеристики -->
           <div class="col-md-7">
-            <!-- Описание -->
-            <div class="mb-4" v-if="equipment.description">
+            <div v-if="equipment.description" class="mb-4">
               <h5>Описание</h5>
               <p class="text-muted">{{ equipment.description }}</p>
             </div>
 
-            <!-- Технические характеристики -->
             <div class="mb-4">
               <h5 class="mb-3">Технические характеристики</h5>
               <div class="row g-3">
-                <div class="col-md-6" v-if="equipment.equipmentType">
+                <div v-if="equipment.equipmentType" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Тип оборудования</div>
                     <div class="spec-value">{{ equipmentTypeLabel(equipment.equipmentType) }}</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.dimensions">
+                <div v-if="equipment.dimensions" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Габариты (Д×Ш×В)</div>
                     <div class="spec-value">{{ equipment.dimensions }} см</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.weight">
+                <div v-if="equipment.weight" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Вес</div>
                     <div class="spec-value">{{ equipment.weight }} кг</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.volume">
+                <div v-if="equipment.volume" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Объём</div>
                     <div class="spec-value">{{ equipment.volume }} л</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.powerConsumption">
+                <div v-if="equipment.powerConsumption" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Потребляемая мощность</div>
                     <div class="spec-value">{{ equipment.powerConsumption }} кВт</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.voltage">
+                <div v-if="equipment.voltage" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Напряжение</div>
                     <div class="spec-value">{{ equipment.voltage }} В</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.energyClass">
+                <div v-if="equipment.energyClass" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Энергокласс</div>
                     <div class="spec-value">
@@ -113,13 +107,13 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.countryOfOrigin">
+                <div v-if="equipment.countryOfOrigin" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Страна производства</div>
                     <div class="spec-value">{{ equipment.countryOfOrigin }}</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="hasTemperatureRange">
+                <div v-if="hasTemperatureRange" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Температурный режим</div>
                     <div class="spec-value">
@@ -127,7 +121,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.bodyMaterial">
+                <div v-if="equipment.bodyMaterial" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Материал корпуса</div>
                     <div class="spec-value">{{ equipment.bodyMaterial }}</div>
@@ -136,35 +130,34 @@
               </div>
             </div>
 
-            <!-- Гарантия и обслуживание -->
-            <div class="mb-4" v-if="hasMaintenanceInfo">
+            <div v-if="hasMaintenanceInfo" class="mb-4">
               <h5 class="mb-3">Гарантия и обслуживание</h5>
               <div class="row g-3">
-                <div class="col-md-6" v-if="equipment.warrantyMonths">
+                <div v-if="equipment.warrantyMonths" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Гарантийный срок</div>
                     <div class="spec-value">{{ equipment.warrantyMonths }} мес.</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.serviceContractNumber">
+                <div v-if="equipment.serviceContractNumber" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Сервисный контракт</div>
                     <div class="spec-value">{{ equipment.serviceContractNumber }}</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.lastMaintenanceDate">
+                <div v-if="equipment.lastMaintenanceDate" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Последнее ТО</div>
                     <div class="spec-value">{{ formatDate(equipment.lastMaintenanceDate) }}</div>
                   </div>
                 </div>
-                <div class="col-md-6" v-if="equipment.nextMaintenanceDate">
+                <div v-if="equipment.nextMaintenanceDate" class="col-md-6">
                   <div class="spec-item">
                     <div class="spec-label">Следующее ТО</div>
                     <div class="spec-value">{{ formatDate(equipment.nextMaintenanceDate) }}</div>
                   </div>
                 </div>
-                <div class="col-12" v-if="equipment.maintenanceNotes">
+                <div v-if="equipment.maintenanceNotes" class="col-12">
                   <div class="spec-item">
                     <div class="spec-label">Примечания</div>
                     <div class="spec-value text-muted">{{ equipment.maintenanceNotes }}</div>
@@ -173,17 +166,16 @@
               </div>
             </div>
 
-            <!-- Установка -->
-            <div class="mb-4" v-if="equipment.installationAddress || equipment.installationDate">
+            <div v-if="equipment.installationAddress || equipment.installationDate" class="mb-4">
               <h5 class="mb-3">Установка</h5>
               <div class="row g-3">
-                <div class="col-md-8" v-if="equipment.installationAddress">
+                <div v-if="equipment.installationAddress" class="col-md-8">
                   <div class="spec-item">
                     <div class="spec-label">Адрес установки</div>
                     <div class="spec-value">{{ equipment.installationAddress }}</div>
                   </div>
                 </div>
-                <div class="col-md-4" v-if="equipment.installationDate">
+                <div v-if="equipment.installationDate" class="col-md-4">
                   <div class="spec-item">
                     <div class="spec-label">Дата установки</div>
                     <div class="spec-value">{{ formatDate(equipment.installationDate) }}</div>
@@ -192,7 +184,6 @@
               </div>
             </div>
 
-            <!-- Преимущества -->
             <div class="advantages-block">
               <h5 class="mb-3">Преимущества лизинга</h5>
               <ul class="list-unstyled">
@@ -235,9 +226,9 @@
               Редактировать
             </button>
             <button
+              v-if="equipment.status === 'AVAILABLE'"
               class="btn btn-success"
               @click="$emit('create-contract', equipment)"
-              v-if="equipment.status === 'AVAILABLE'"
             >
               Оформить лизинг
             </button>
@@ -250,6 +241,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import StatusBadge from './StatusBadge.vue'
 import type { Equipment } from '@/types/equipment'
 
 interface Props {
@@ -280,7 +272,7 @@ const hasMaintenanceInfo = computed(() => {
 })
 
 const getEquipmentImage = (type?: string) => {
-  // Заглушки изображений по типу оборудования
+
   const images: Record<string, string> = {
     REFRIGERATOR: 'https://via.placeholder.com/400x300/4A90E2/FFFFFF?text=Холодильник',
     FREEZER: 'https://via.placeholder.com/400x300/5C9EAD/FFFFFF?text=Морозильник',
@@ -316,28 +308,6 @@ const equipmentTypeLabel = (type?: string) => {
     OTHER: 'Другое'
   }
   return labels[type] || type
-}
-
-const statusBadgeClass = (status: string) => {
-  const classes: Record<string, string> = {
-    AVAILABLE: 'badge bg-success',
-    LEASED: 'badge bg-primary',
-    MAINTENANCE: 'badge bg-warning text-dark',
-    SOLD: 'badge bg-info',
-    WRITE_OFF: 'badge bg-secondary'
-  }
-  return classes[status] || 'badge bg-secondary'
-}
-
-const statusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    AVAILABLE: 'Доступно',
-    LEASED: 'В лизинге',
-    MAINTENANCE: 'На обслуживании',
-    SOLD: 'Продано',
-    WRITE_OFF: 'Списано'
-  }
-  return labels[status] || status
 }
 
 const formatMoney = (amount: number) => {

@@ -6,43 +6,51 @@
         <p>LeaseManager</p>
       </header>
 
-      <form @submit.prevent="handleSubmit" class="auth-form">
+      <div class="tabs">
+        <button
+          type="button"
+          :class="{ active: tab === 'client' }"
+          @click="tab = 'client'"
+        >
+          Клиент
+        </button>
+        <button
+          type="button"
+          :class="{ active: tab === 'staff' }"
+          @click="tab = 'staff'"
+        >
+          Сотрудник
+        </button>
+      </div>
+
+      <form v-if="tab === 'client'" class="auth-form" @submit.prevent="handleClientLogin">
         <div class="form-group">
           <label for="username">Имя пользователя</label>
-          <input
-            type="text"
-            id="username"
-            v-model="form.username"
-            class="input"
-            placeholder="Введите имя пользователя"
-            required
-            autocomplete="username"
-          />
+          <input id="username" v-model="form.username" type="text" class="input" required />
         </div>
-
         <div class="form-group">
           <label for="password">Пароль</label>
-          <input
-            type="password"
-            id="password"
-            v-model="form.password"
-            class="input"
-            placeholder="Введите пароль"
-            required
-            autocomplete="current-password"
-          />
+          <input id="password" v-model="form.password" type="password" class="input" required />
         </div>
 
-        <div v-if="error" class="error-message">
-          {{ error }}
-        </div>
+        <div v-if="error" class="error-message">{{ error }}</div>
 
         <button type="submit" class="btn btn-primary" :disabled="isLoading">
           {{ isLoading ? 'Вход...' : 'Войти' }}
         </button>
       </form>
 
-      <footer class="auth-footer">
+      <div v-else class="auth-form staff-login">
+        <p class="staff-login-text">
+          Сотрудники входят через Keycloak. Нажмите кнопку ниже, чтобы перейти на страницу входа.
+        </p>
+        <div v-if="error" class="error-message">{{ error }}</div>
+        <button type="button" class="btn btn-primary" :disabled="isLoading" @click="handleStaffLogin">
+          {{ isLoading ? 'Перенаправление...' : 'Войти через Keycloak' }}
+        </button>
+      </div>
+
+      <footer v-if="tab === 'client'" class="auth-footer">
         <p>Нет аккаунта? <router-link to="/register" class="link">Зарегистрироваться</router-link></p>
       </footer>
     </div>
@@ -54,44 +62,38 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/api/auth'
+import { loginOidc } from '@/lib/oidc'
 
 const router = useRouter()
 const authStore = useAuthStore()
 
-const form = reactive({
-  username: '',
-  password: ''
-})
-
+const tab = ref<'client' | 'staff'>('client')
+const form = reactive({ username: '', password: '' })
 const error = ref('')
 const isLoading = ref(false)
 
-const handleSubmit = async () => {
+const handleClientLogin = async () => {
   error.value = ''
   isLoading.value = true
-
   try {
-    const response = await authApi.login({
-      username: form.username,
-      password: form.password
-    })
-    
+    const response = await authApi.login(form)
     authStore.setAuth(response)
-    
-    // Перенаправление в зависимости от роли
-    if (response.role === 'CLIENT') {
-      router.push('/client-portal')
-    } else {
-      router.push('/dashboard')
-    }
-  } catch (err: unknown) {
-    if (err instanceof Error) {
-      error.value = err.message || 'Ошибка при входе'
-    } else if (typeof err === 'object' && err !== null && 'message' in err) {
-      error.value = (err as { message: string }).message || 'Ошибка при входе'
-    } else {
-      error.value = 'Ошибка при входе'
-    }
+    router.push(response.role === 'CLIENT' ? '/client-portal' : '/dashboard')
+  } catch (err: any) {
+    error.value = err.response?.data?.message || err.message || 'Ошибка при входе'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const handleStaffLogin = async () => {
+  error.value = ''
+  isLoading.value = true
+  try {
+
+    await loginOidc()
+  } catch (err: any) {
+    error.value = err.message || 'Ошибка при подключении к Keycloak'
   } finally {
     isLoading.value = false
   }
@@ -134,6 +136,16 @@ const handleSubmit = async () => {
   padding: var(--spacing-4);
 }
 
+.auth-form.staff-login {
+  text-align: center;
+}
+
+.staff-login-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  margin-bottom: var(--spacing-3);
+}
+
 .form-group {
   margin-bottom: var(--spacing-3);
 }
@@ -151,7 +163,7 @@ const handleSubmit = async () => {
 }
 
 .error-message {
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: var(--spacing-2);
   margin-bottom: var(--spacing-3);
   background: #fee2e2;
   color: var(--color-error);
@@ -161,7 +173,7 @@ const handleSubmit = async () => {
 
 .btn-primary {
   width: 100%;
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: var(--spacing-2);
   background: var(--color-accent);
   color: white;
   border: none;
@@ -207,5 +219,26 @@ const handleSubmit = async () => {
   .auth-form {
     padding: var(--spacing-3);
   }
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: var(--spacing-3);
+}
+
+.tabs button {
+  flex: 1;
+  padding: var(--spacing-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  font-weight: 500;
+  transition: all var(--transition-base);
+}
+
+.tabs button.active {
+  background: var(--color-accent);
+  color: white;
+  border-color: var(--color-accent);
 }
 </style>

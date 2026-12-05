@@ -55,13 +55,15 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+
 import { ref, onMounted } from 'vue'
 import { scoringApi, type Scoring } from '@/types/scoring'
 
 const pendingReviews = ref<Scoring[]>([])
 const loading = ref(false)
 
-// --- ИСХОДНАЯ ЛОГИКА ---
 const loadPendingReviews = async () => {
   loading.value = true
   try {
@@ -79,11 +81,11 @@ const approve = async (scoring: Scoring) => {
 
   try {
     await scoringApi.approve(scoring.id, comment)
-    alert('Скоринг одобрен')
+    toast.success('Скоринг одобрен')
     await loadPendingReviews()
   } catch (error) {
     console.error('Failed to approve:', error)
-    alert('Ошибка при одобрении')
+    toast.error('Ошибка при одобрении')
   }
 }
 
@@ -93,15 +95,14 @@ const reject = async (scoring: Scoring) => {
 
   try {
     await scoringApi.reject(scoring.id, reason)
-    alert('Скоринг отклонён')
+    toast.info('Скоринг отклонён')
     await loadPendingReviews()
   } catch (error) {
     console.error('Failed to reject:', error)
-    alert('Ошибка при отклонении')
+    toast.error('Ошибка при отклонении')
   }
 }
 
-// Адаптировано под новые CSS-классы визуала, но с вашей исходной логикой порогов
 const getScoreClass = (score: number) => {
   if (score >= 70) return 'score-success'
   if (score >= 50) return 'score-warning'
@@ -118,7 +119,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* --- НОВЫЙ ВИЗУАЛ --- */
+
 .scoring-page {
   max-width: 1200px;
   margin: 0 auto;
@@ -203,15 +204,15 @@ onMounted(() => {
 }
 
 .score-success {
-  color: #16a34a; /* var(--color-success) */
+  color: #16a34a;
 }
 
 .score-warning {
-  color: #d97706; /* var(--color-warning) */
+  color: #d97706;
 }
 
 .score-error {
-  color: #dc2626; /* var(--color-error) */
+  color: #dc2626;
 }
 
 .actions-cell {
@@ -258,11 +259,11 @@ onMounted(() => {
   .page-header h1 {
     font-size: var(--font-size-2xl, 1.5rem);
   }
-  
+
   .actions-cell {
     flex-direction: column;
   }
-  
+
   .btn-sm {
     width: 100%;
   }

@@ -7,7 +7,7 @@
 
     <div v-else-if="!contract" class="error-state">
       <p>Договор не найден</p>
-      <button @click="$router.push('/contracts')" class="btn btn-secondary">К списку договоров</button>
+      <button class="btn btn-secondary" @click="$router.push('/contracts')">К списку договоров</button>
     </div>
 
     <template v-else>
@@ -20,7 +20,7 @@
       <header class="page-header">
         <h1>Договор № {{ contract.contractNumber }}</h1>
         <div class="header-actions">
-          <button @click="handleExport" class="btn btn-primary" :disabled="exporting">
+          <button class="btn btn-primary" :disabled="exporting" @click="handleExport">
             <span v-if="exporting" class="spinner-sm"></span>
             <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
               <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
@@ -28,44 +28,40 @@
             </svg>
             {{ exporting ? 'Экспорт...' : 'Экспорт в Excel' }}
           </button>
-          
+
           <router-link :to="`/contracts/${contract.id}/payments`" class="btn btn-outline">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
               <path d="M4 10.781c.148 1.667 1.513 2.85 3.591 3.003V15h1.043v-1.216c2.27-.179 3.678-1.438 3.678-3.3 0-1.59-.947-2.51-2.956-3.028l-.722-.187V3.467c1.122.11 1.879.714 2.07 1.616h1.47c-.166-1.6-1.54-2.748-3.54-2.987V1H7.591v1.233c-1.939.23-3.27 1.272-3.27 3.138 0 1.72 1.064 2.525 2.874 2.977l.673.179v3.822c-1.166-.11-1.955-.694-2.124-1.614H4.28l-.28 1.222z"/>
             </svg>
             График платежей
           </router-link>
-          
-          <button @click="showChangeStatusModal = true" class="btn btn-outline">
+
+          <button class="btn btn-outline" @click="showChangeStatusModal = true">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="icon-sm">
               <path d="M8 1a2 2 0 0 1 2 2v2H6V3a2 2 0 0 1 2-2zm3 4V3a3 3 0 1 0-6 0v2H3.36a1.5 1.5 0 0 0-1.483 1.277L.85 13.13A1.5 1.5 0 0 0 2.34 15h11.32a1.5 1.5 0 0 0 1.488-1.87l-1.04-4.853A1.5 1.5 0 0 0 12.64 5H11zm-4 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
             </svg>
             Сменить статус
           </button>
-          
-          <button @click="$router.push('/contracts')" class="btn btn-secondary">
+
+          <button class="btn btn-secondary" @click="$router.push('/contracts')">
             Назад
           </button>
         </div>
       </header>
 
       <div class="detail-grid">
-        <!-- Информация о договоре -->
         <section class="detail-section">
           <h2>Информация о договоре</h2>
           <dl class="info-grid">
             <div class="info-item">
               <dt>Статус</dt>
               <dd>
-                <span :class="getStatusClass(contract.status)">
-                  {{ getStatusLabel(contract.status) }}
-                </span>
+                <StatusBadge kind="contract" :value="contract.status" />
               </dd>
             </div>
             <div class="info-item">
               <dt>Клиент</dt>
               <dd>
-                <!-- ✅ ИСПРАВЛЕНО: используем clientId и clientName -->
                 <router-link :to="`/clients/${contract.clientId}`" class="link">
                   {{ contract.clientName }}
                 </router-link>
@@ -74,7 +70,6 @@
             <div class="info-item">
               <dt>Оборудование</dt>
               <dd>
-                <!-- ✅ ИСПРАВЛЕНО: используем equipmentId и equipmentName -->
                 <router-link :to="`/equipment/${contract.equipmentId}`" class="link">
                   {{ contract.equipmentName }}
                 </router-link>
@@ -104,15 +99,14 @@
               <dt>Дата создания</dt>
               <dd>{{ formatDate(contract.createdDate) }}</dd>
             </div>
-            <div class="info-item full-width" v-if="contract.description">
+            <div v-if="contract.description" class="info-item full-width">
               <dt>Описание</dt>
               <dd>{{ contract.description }}</dd>
             </div>
           </dl>
         </section>
 
-        <!-- Статистика -->
-        <section class="detail-section" v-if="statistics">
+        <section v-if="statistics" class="detail-section">
           <h2>Статистика</h2>
           <dl class="stats-grid">
             <div class="stat-item">
@@ -127,20 +121,19 @@
               <dt>Платежей оплачено</dt>
               <dd>{{ statistics.paidPayments }} из {{ statistics.totalPayments }}</dd>
             </div>
-            <div class="stat-item" v-if="statistics.overduePayments > 0">
+            <div v-if="statistics.overduePayments > 0" class="stat-item">
               <dt>Просроченных</dt>
               <dd class="error">{{ statistics.overduePayments }}</dd>
             </div>
           </dl>
         </section>
 
-        <!-- График платежей -->
         <section class="detail-section">
           <div class="section-header">
             <h2>График платежей</h2>
             <span class="badge badge-neutral">{{ contract.paymentSchedules?.length || 0 }}</span>
           </div>
-          
+
           <div v-if="!contract.paymentSchedules || contract.paymentSchedules.length === 0" class="empty-state-small">
             <p>График платежей не сформирован</p>
           </div>
@@ -160,9 +153,7 @@
                   <td>{{ formatDate(schedule.paymentDate) }}</td>
                   <td>{{ formatMoney(schedule.totalAmount) }}</td>
                   <td>
-                    <span :class="getScheduleStatusClass(schedule.status)">
-                      {{ getScheduleStatusLabel(schedule.status) }}
-                    </span>
+                    <StatusBadge kind="schedule" :value="schedule.status" />
                   </td>
                 </tr>
               </tbody>
@@ -170,11 +161,10 @@
           </div>
         </section>
 
-        <!-- Страхование -->
         <section class="detail-section">
           <div class="section-header">
             <h2>Страхование</h2>
-            <button @click="openInsuranceModal" class="btn btn-sm btn-outline">
+            <button class="btn btn-sm btn-outline" @click="openInsuranceModal">
               {{ hasInsurance ? 'Изменить' : 'Добавить' }}
             </button>
           </div>
@@ -223,12 +213,11 @@
         </section>
       </div>
 
-      <!-- Модальное окно смены статуса -->
       <div v-if="showChangeStatusModal" class="modal-overlay" @click="showChangeStatusModal = false">
         <div class="modal-content modal-sm" @click.stop>
           <header class="modal-header">
             <h2>Смена статуса</h2>
-            <button @click="showChangeStatusModal = false" class="btn-close">&times;</button>
+            <button class="btn-close" @click="showChangeStatusModal = false">&times;</button>
           </header>
           <div class="modal-body">
             <p class="mb-3"><strong>{{ contract.contractNumber }}</strong></p>
@@ -243,8 +232,8 @@
               </select>
             </div>
             <div class="modal-footer">
-              <button @click="showChangeStatusModal = false" class="btn btn-secondary">Отмена</button>
-              <button @click="submitStatusChange" class="btn btn-primary" :disabled="submittingStatus">
+              <button class="btn btn-secondary" @click="showChangeStatusModal = false">Отмена</button>
+              <button class="btn btn-primary" :disabled="submittingStatus" @click="submitStatusChange">
                 {{ submittingStatus ? 'Сохранение...' : 'Применить' }}
               </button>
             </div>
@@ -252,14 +241,13 @@
         </div>
       </div>
 
-      <!-- Модальное окно страхования -->
       <div v-if="showInsuranceModal" class="modal-overlay" @click="closeInsuranceModal">
         <div class="modal-content" @click.stop>
           <header class="modal-header">
             <h2>{{ hasInsurance ? 'Изменить страхование' : 'Добавить страхование' }}</h2>
-            <button @click="closeInsuranceModal" class="btn-close">&times;</button>
+            <button class="btn-close" @click="closeInsuranceModal">&times;</button>
           </header>
-          <form @submit.prevent="submitInsurance" class="modal-body">
+          <form class="modal-body" @submit.prevent="submitInsurance">
             <div class="form-group">
               <label for="insuranceCompany">Страховая компания</label>
               <input id="insuranceCompany" v-model="insuranceForm.insuranceCompany" type="text" class="input" placeholder="АльфаСтрахование или Ингосстрах" required />
@@ -289,7 +277,7 @@
               <label for="insurancePremiumAnnual">Годовая премия (₽)</label>
               <div class="input-group">
                 <input id="insurancePremiumAnnual" v-model.number="insuranceForm.insurancePremiumAnnual" type="number" class="input" placeholder="4500 (авто-расчет)" />
-                <button type="button" @click="calculatePremium" class="btn btn-secondary">Рассчитать</button>
+                <button type="button" class="btn btn-secondary" @click="calculatePremium">Рассчитать</button>
               </div>
               <small class="form-hint">Оставьте пустым для автоматического расчёта</small>
             </div>
@@ -307,7 +295,7 @@
             </div>
 
             <div class="modal-footer">
-              <button type="button" @click="closeInsuranceModal" class="btn btn-secondary">Отмена</button>
+              <button type="button" class="btn btn-secondary" @click="closeInsuranceModal">Отмена</button>
               <button type="submit" class="btn btn-primary" :disabled="submittingInsurance">
                 {{ submittingInsurance ? 'Сохранение...' : 'Сохранить' }}
               </button>
@@ -320,6 +308,10 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+import StatusBadge from '@/components/StatusBadge.vue'
+
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { contractApi, type Contract, type ContractStatus, type ContractStatistics } from '@/types/contract'
@@ -346,7 +338,7 @@ const insuranceForm = ref<InsuranceRequest>({
   insuranceType: 'FULL',
   insuranceCoverageAmount: 0,
   insurancePremiumAnnual: 0,
-  insurancePremiumMonthly: 0, 
+  insurancePremiumMonthly: 0,
   insuranceStartDate: '',
   insuranceExpiryDate: ''
 })
@@ -399,7 +391,7 @@ const handleExport = async () => {
     downloadFile(blob, filename)
   } catch (error) {
     console.error('Ошибка экспорта:', error)
-    alert('Ошибка при экспорте договора')
+    toast.error('Ошибка при экспорте договора')
   } finally {
     exporting.value = false
   }
@@ -414,7 +406,7 @@ const submitStatusChange = async () => {
     showChangeStatusModal.value = false
   } catch (error) {
     console.error('Ошибка смены статуса:', error)
-    alert('Ошибка при смене статуса')
+    toast.error('Ошибка при смене статуса')
   } finally {
     submittingStatus.value = false
   }
@@ -423,17 +415,17 @@ const submitStatusChange = async () => {
 const calculatePremium = async () => {
   const equipmentId = contract.value?.equipmentId
   if (!equipmentId) {
-    alert('Не удалось определить ID оборудования для расчёта')
+    toast.error('Не удалось определить ID оборудования для расчёта')
     return
   }
-  
+
   try {
     const response = await insuranceApi.calculatePremium(equipmentId)
     insuranceForm.value.insurancePremiumAnnual = response.data
     insuranceForm.value.insurancePremiumMonthly = Math.round(response.data / 12)
   } catch (error) {
     console.error('Ошибка расчёта премии:', error)
-    alert('Ошибка при расчёте премии')
+    toast.error('Ошибка при расчёте премии')
   }
 }
 
@@ -483,10 +475,10 @@ const submitInsurance = async () => {
     }
     await loadContract()
     closeInsuranceModal()
-    alert('Страхование успешно сохранено')
+    toast.success('Страхование успешно сохранено')
   } catch (error) {
     console.error('Ошибка сохранения страхования:', error)
-    alert('Ошибка при сохранении страхования')
+    toast.error('Ошибка при сохранении страхования')
   } finally {
     submittingInsurance.value = false
   }
@@ -503,53 +495,9 @@ const getInsuranceTypeLabel = (type?: string) => {
   return labels[type] || type
 }
 
-const getStatusClass = (status: string) => {
-  const classes: Record<string, string> = {
-    DRAFT: 'badge-neutral',
-    ACTIVE: 'badge-success',
-    SUSPENDED: 'badge-warning',
-    CLOSED: 'badge-neutral',
-    CANCELLED: 'badge-error'
-  }
-  return `badge ${classes[status] || 'badge-neutral'}`
-}
-
-const getStatusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    DRAFT: 'Черновик',
-    ACTIVE: 'Активен',
-    SUSPENDED: 'Приостановлен',
-    CLOSED: 'Закрыт',
-    CANCELLED: 'Отменен'
-  }
-  return labels[status] || status
-}
-
-const getScheduleStatusClass = (status: string) => {
-  const classes: Record<string, string> = {
-    PENDING: 'badge-neutral',
-    PAID: 'badge-success',
-    OVERDUE: 'badge-error',
-    PARTIAL: 'badge-warning',
-    CANCELLED: 'badge-neutral'
-  }
-  return `badge ${classes[status] || 'badge-neutral'}`
-}
-
-const getScheduleStatusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    PENDING: 'Ожидает',
-    PAID: 'Оплачен',
-    OVERDUE: 'Просрочен',
-    PARTIAL: 'Частично',
-    CANCELLED: 'Отменен'
-  }
-  return labels[status] || status
-}
-
 const formatMoney = (amount: number | undefined | null) => {
   if (amount === undefined || amount === null) return '—'
-  
+
   return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
     currency: 'RUB',
@@ -568,7 +516,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Стили остаются без изменений, они отличные */
+
 .contract-detail-page {
   max-width: 1200px;
   margin: 0 auto;

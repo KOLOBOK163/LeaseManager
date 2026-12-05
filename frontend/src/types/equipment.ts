@@ -2,20 +2,20 @@ import api from '../api/axios'
 
 export type EquipmentStatus = 'AVAILABLE' | 'LEASED' | 'MAINTENANCE' | 'SOLD' | 'WRITE_OFF'
 
-export type EquipmentType = 
-  | 'REFRIGERATOR'      // Холодильник
-  | 'FREEZER'           // Морозильник
-  | 'SHOWCASE'          // Витрина
-  | 'CASH_REGISTER'     // Кассовый аппарат
-  | 'SCALE'             // Весы
-  | 'SHELVING'          // Стеллажи
-  | 'COOLER'            // Охладитель
-  | 'HEAT_DISPLAY'      // Тепловая витрина
-  | 'SLICER'            // Слайсер
-  | 'PACKAGING_MACHINE' // Упаковочная машина
-  | 'TERMINAL'          // Платёжный терминал
-  | 'SCANNER'           // Сканер штрих-кодов
-  | 'OTHER'             // Другое
+export type EquipmentType =
+  | 'REFRIGERATOR'
+  | 'FREEZER'
+  | 'SHOWCASE'
+  | 'CASH_REGISTER'
+  | 'SCALE'
+  | 'SHELVING'
+  | 'COOLER'
+  | 'HEAT_DISPLAY'
+  | 'SLICER'
+  | 'PACKAGING_MACHINE'
+  | 'TERMINAL'
+  | 'SCANNER'
+  | 'OTHER'
 
 export interface Equipment {
   id: number
@@ -29,8 +29,7 @@ export interface Equipment {
   yearOfManufacture: number
   status: EquipmentStatus
   description: string
-  
-  // Характеристики торгового оборудования
+
   equipmentType?: EquipmentType
   dimensions?: string
   weight?: number
@@ -61,8 +60,7 @@ export interface CreateEquipmentRequest {
   yearOfManufacture?: number
   status?: EquipmentStatus
   description?: string
-  
-  // Характеристики торгового оборудования
+
   equipmentType?: EquipmentType
   dimensions?: string
   weight?: number
@@ -93,8 +91,7 @@ export interface UpdateEquipmentRequest {
   yearOfManufacture?: number
   status?: EquipmentStatus
   description?: string
-  
-  // Характеристики торгового оборудования
+
   equipmentType?: EquipmentType
   dimensions?: string
   weight?: number

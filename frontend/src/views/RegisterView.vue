@@ -2,92 +2,40 @@
   <div class="auth-page">
     <div class="auth-container">
       <header class="auth-header">
-        <h1>Регистрация</h1>
-        <p>Создайте аккаунт клиента</p>
+        <h1>{{ isInviteFlow ? 'Завершение регистрации' : 'Регистрация' }}</h1>
+        <p>{{ isInviteFlow ? 'Задайте пароль для входа' : 'Создайте аккаунт клиента' }}</p>
       </header>
 
-      <form @submit.prevent="handleSubmit" class="auth-form">
-        <div class="form-group">
-          <label for="fullName">Полное имя</label>
-          <input
-            type="text"
-            id="fullName"
-            v-model="form.fullName"
-            class="input"
-            placeholder="Иванов Иван Иванович"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="phoneNumber">Телефон</label>
-          <input
-            type="tel"
-            id="phoneNumber"
-            v-model="form.phoneNumber"
-            class="input"
-            placeholder="+7 (999) 123-45-67"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="username">Имя пользователя</label>
-          <input
-            type="text"
-            id="username"
-            v-model="form.username"
-            class="input"
-            placeholder="ivanov_ivan (минимум 3 символа)"
-            required
-            minlength="3"
-            autocomplete="username"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            v-model="form.email"
-            class="input"
-            placeholder="ivanov@example.com"
-            required
-            autocomplete="email"
-          />
-        </div>
+      <form class="auth-form" @submit.prevent="handleSubmit">
+        <template v-if="!isInviteFlow">
+          <div class="form-group">
+            <label for="fullName">Полное имя</label>
+            <input v-model="form.fullName" type="text" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="phoneNumber">Телефон</label>
+            <input v-model="form.phoneNumber" type="tel" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="username">Имя пользователя</label>
+            <input v-model="form.username" type="text" class="input" minlength="3" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input v-model="form.email" type="email" class="input" required />
+          </div>
+        </template>
 
         <div class="form-group">
           <label for="password">Пароль</label>
-          <input
-            type="password"
-            id="password"
-            v-model="form.password"
-            class="input"
-            placeholder="Минимум 6 символов"
-            required
-            minlength="6"
-            autocomplete="new-password"
-          />
+          <input v-model="form.password" type="password" class="input" minlength="6" required />
         </div>
-
         <div class="form-group">
           <label for="confirmPassword">Подтверждение пароля</label>
-          <input
-            type="password"
-            id="confirmPassword"
-            v-model="form.confirmPassword"
-            class="input"
-            placeholder="Повторите пароль"
-            required
-            autocomplete="new-password"
-          />
+          <input v-model="form.confirmPassword" type="password" class="input" required />
         </div>
 
-        <div v-if="error" class="error-message">
-          {{ error }}
-        </div>
+        <div v-if="error" class="error-message">{{ error }}</div>
 
         <button type="submit" class="btn btn-primary" :disabled="isLoading">
           {{ isLoading ? 'Создание аккаунта...' : 'Зарегистрироваться' }}
@@ -102,13 +50,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/api/auth'
 
+const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+
+const inviteToken = computed(() => (route.query.inviteToken as string) || '')
+const isInviteFlow = computed(() => !!inviteToken.value)
 
 const form = reactive({
   fullName: '',
@@ -124,38 +76,30 @@ const isLoading = ref(false)
 
 const handleSubmit = async () => {
   error.value = ''
-
   if (form.password !== form.confirmPassword) {
     error.value = 'Пароли не совпадают'
     return
   }
-
   if (form.password.length < 6) {
     error.value = 'Пароль должен быть не менее 6 символов'
     return
   }
 
   isLoading.value = true
-
   try {
     const response = await authApi.register({
-      username: form.username,
-      email: form.email,
+      username: isInviteFlow.value ? undefined : form.username,
+      email: isInviteFlow.value ? undefined : form.email,
       password: form.password,
-      fullName: form.fullName,
-      phoneNumber: form.phoneNumber
+      fullName: isInviteFlow.value ? undefined : form.fullName,
+      phoneNumber: isInviteFlow.value ? undefined : form.phoneNumber,
+      inviteToken: inviteToken.value || undefined
     })
 
     authStore.setAuth(response)
     router.push('/client-portal')
-  } catch (err: unknown) {
-    if (err instanceof Error) {
-      error.value = err.message || 'Ошибка при регистрации'
-    } else if (typeof err === 'object' && err !== null && 'message' in err) {
-      error.value = (err as { message: string }).message || 'Ошибка при регистрации'
-    } else {
-      error.value = 'Ошибка при регистрации'
-    }
+  } catch (err: any) {
+    error.value = err.response?.data?.message || err.message || 'Ошибка при регистрации'
   } finally {
     isLoading.value = false
   }

@@ -6,12 +6,10 @@
       <span>{{ client?.fullName || client?.companyName }}</span>
     </nav>
 
-    <!-- Loading -->
     <div v-if="loading" class="loading-state">
       <div class="loading-spinner"></div>
     </div>
 
-    <!-- Client Info -->
     <div v-else-if="client" class="client-content">
       <header class="client-header">
         <div>
@@ -21,11 +19,10 @@
           </span>
         </div>
         <div class="header-actions">
-          <button @click="openEditModal" class="btn btn-primary">Редактировать</button>
+          <button class="btn btn-primary" @click="openEditModal">Редактировать</button>
         </div>
       </header>
 
-      <!-- Основная контактная информация -->
       <section class="info-section">
         <h2>Контактная информация</h2>
         <dl class="info-grid">
@@ -44,7 +41,6 @@
         </dl>
       </section>
 
-      <!-- Паспортные данные (только для физ. лиц) -->
       <section v-if="client.clientType === 'INDIVIDUAL'" class="info-section">
         <h2>Паспортные данные</h2>
         <dl class="info-grid">
@@ -75,7 +71,6 @@
         </dl>
       </section>
 
-      <!-- Реквизиты организации (только для юр. лиц) -->
       <section v-if="client.clientType === 'LEGAL_ENTITY'" class="info-section">
         <h2>Реквизиты организации</h2>
         <dl class="info-grid">
@@ -106,7 +101,6 @@
         </dl>
       </section>
 
-      <!-- Банковские реквизиты -->
       <section v-if="client.bankAccount || client.bik || client.bankName" class="info-section">
         <h2>Банковские реквизиты</h2>
         <dl class="info-grid">
@@ -125,7 +119,6 @@
         </dl>
       </section>
 
-      <!-- Contracts -->
       <section class="contracts-section">
         <h2>Договоры</h2>
         <div v-if="client.contracts && client.contracts.length > 0" class="table-container">
@@ -150,9 +143,7 @@
                 <td>{{ formatCurrency(contract.totalAmount) }}</td>
                 <td>{{ formatDate(contract.startDate) }} — {{ formatDate(contract.endDate) }}</td>
                 <td>
-                  <span :class="getStatusClass(contract.status)">
-                    {{ getStatusLabel(contract.status) }}
-                  </span>
+                  <StatusBadge kind="contract" :value="contract.status" />
                 </td>
               </tr>
             </tbody>
@@ -164,14 +155,13 @@
       </section>
     </div>
 
-    <!-- Модальное окно редактирования -->
     <div v-if="showEditModal" class="modal-overlay" @click="closeEditModal">
       <div class="modal-content" @click.stop>
         <header class="modal-header">
           <h2>Редактировать клиента</h2>
-          <button @click="closeEditModal" class="btn-close">&times;</button>
+          <button class="btn-close" @click="closeEditModal">&times;</button>
         </header>
-        <form @submit.prevent="updateClient" class="modal-body">
+        <form class="modal-body" @submit.prevent="updateClient">
           <div class="form-row">
             <div class="form-group">
               <label for="clientType">Тип клиента *</label>
@@ -202,7 +192,6 @@
             </div>
           </div>
 
-          <!-- Поля для физ. лиц -->
           <template v-if="editForm.clientType === 'INDIVIDUAL'">
             <h3 class="form-section-title">Паспортные данные</h3>
             <div class="form-row">
@@ -239,7 +228,6 @@
             </div>
           </template>
 
-          <!-- Поля для юр. лиц -->
           <template v-if="editForm.clientType === 'LEGAL_ENTITY'">
             <h3 class="form-section-title">Реквизиты организации</h3>
             <div class="form-group">
@@ -270,7 +258,6 @@
             </div>
           </template>
 
-          <!-- Банковские реквизиты (для всех) -->
           <h3 class="form-section-title">Банковские реквизиты</h3>
           <div class="form-row">
             <div class="form-group">
@@ -288,7 +275,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" @click="closeEditModal" class="btn btn-secondary">Отмена</button>
+            <button type="button" class="btn btn-secondary" @click="closeEditModal">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="saving">
               {{ saving ? 'Сохранение...' : 'Сохранить' }}
             </button>
@@ -300,6 +287,10 @@
 </template>
 
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+const toast = useToast()
+import StatusBadge from '@/components/StatusBadge.vue'
+
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { clientApi, type Client, type UpdateClientRequest } from '@/types/client'
@@ -316,7 +307,7 @@ const editForm = ref<UpdateClientRequest>({
   inn: '',
   phoneNumber: '',
   email: '',
-  // Физ. лица
+
   passportSeries: '',
   passportNumber: '',
   passportIssuedBy: '',
@@ -324,14 +315,14 @@ const editForm = ref<UpdateClientRequest>({
   passportDepartmentCode: '',
   registrationAddress: '',
   birthDate: undefined,
-  // Юр. лица
+
   companyName: '',
   kpp: '',
   ogrn: '',
   legalAddress: '',
   actualAddress: '',
   contactPersonPosition: '',
-  // Банковские реквизиты
+
   bankAccount: '',
   bik: '',
   bankName: ''
@@ -350,28 +341,6 @@ const formatCurrency = (amount: number) => {
   }).format(amount)
 }
 
-const getStatusClass = (status: string) => {
-  const classes: Record<string, string> = {
-    DRAFT: 'badge-neutral',
-    ACTIVE: 'badge-success',
-    SUSPENDED: 'badge-warning',
-    CLOSED: 'badge-neutral',
-    CANCELLED: 'badge-danger'
-  }
-  return `badge ${classes[status] || 'badge-neutral'}`
-}
-
-const getStatusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    DRAFT: 'Черновик',
-    ACTIVE: 'Активен',
-    SUSPENDED: 'Приостановлен',
-    CLOSED: 'Закрыт',
-    CANCELLED: 'Отменен'
-  }
-  return labels[status] || status
-}
-
 async function loadClient() {
   loading.value = true
   try {
@@ -386,15 +355,14 @@ async function loadClient() {
 
 function openEditModal() {
   if (!client.value) return
-  
-  // Правильный маппинг всех полей из реального типа Client
+
   editForm.value = {
     fullName: client.value.fullName || '',
     clientType: client.value.clientType,
     inn: client.value.inn || '',
     phoneNumber: client.value.phoneNumber || '',
     email: client.value.email || '',
-    
+
     passportSeries: client.value.passportSeries || '',
     passportNumber: client.value.passportNumber || '',
     passportIssuedBy: client.value.passportIssuedBy || '',
@@ -402,14 +370,14 @@ function openEditModal() {
     passportDepartmentCode: client.value.passportDepartmentCode || '',
     registrationAddress: client.value.registrationAddress || '',
     birthDate: client.value.birthDate || undefined,
-    
+
     companyName: client.value.companyName || '',
     kpp: client.value.kpp || '',
     ogrn: client.value.ogrn || '',
     legalAddress: client.value.legalAddress || '',
     actualAddress: client.value.actualAddress || '',
     contactPersonPosition: client.value.contactPersonPosition || '',
-    
+
     bankAccount: client.value.bankAccount || '',
     bik: client.value.bik || '',
     bankName: client.value.bankName || ''
@@ -423,15 +391,15 @@ function closeEditModal() {
 
 async function updateClient() {
   if (!client.value) return
-  
+
   saving.value = true
   try {
     await clientApi.updateClient(client.value.id, editForm.value)
     closeEditModal()
-    await loadClient() // Перезагружаем данные для отображения обновлений
+    await loadClient()
   } catch (error) {
     console.error('Ошибка обновления клиента:', error)
-    alert('Ошибка при обновлении клиента. Проверьте корректность ИНН и банковских реквизитов.')
+    toast.error('Ошибка при обновлении клиента. Проверьте корректность ИНН и банковских реквизитов.')
   } finally {
     saving.value = false
   }
@@ -443,7 +411,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Сохранен новый дизайн ИИ, добавлены стили для восстановленных элементов */
+
 .client-detail-page {
   max-width: 1200px;
   margin: 0 auto;
@@ -605,7 +573,6 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Modal styles */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -624,7 +591,7 @@ onMounted(() => {
   background: var(--color-surface);
   border-radius: var(--radius-md, 12px);
   width: 100%;
-  max-width: 700px; /* Увеличил для комфортного размещения полей */
+  max-width: 700px;
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);

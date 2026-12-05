@@ -1,9 +1,7 @@
 import api from './axios'
 
 export const exportApi = {
-  /**
-   * Экспорт одного договора в Excel
-   */
+
   async exportContract(contractId: number): Promise<Blob> {
     const response = await api.get(`/export/contract/${contractId}/excel`, {
       responseType: 'blob'
@@ -11,9 +9,6 @@ export const exportApi = {
     return response.data
   },
 
-  /**
-   * Экспорт всех договоров в Excel
-   */
   async exportAllContracts(): Promise<Blob> {
     const response = await api.get('/export/contracts/excel', {
       responseType: 'blob'
@@ -22,9 +17,6 @@ export const exportApi = {
   }
 }
 
-/**
- * Вспомогательная функция для скачивания файла
- */
 export function downloadFile(blob: Blob, filename: string) {
   const url = window.URL.createObjectURL(blob)
   const link = document.createElement('a')

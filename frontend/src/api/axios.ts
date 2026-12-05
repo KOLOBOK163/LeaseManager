@@ -7,7 +7,6 @@ const api = axios.create({
   }
 })
 
-// Интерцептор для добавления токена
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('accessToken')
@@ -19,7 +18,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
-// Интерцептор для обработки ошибок
 api.interceptors.response.use(
   (response) => response,
   (error) => {

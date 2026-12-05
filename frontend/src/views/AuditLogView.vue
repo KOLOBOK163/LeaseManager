@@ -4,7 +4,6 @@
       <h1>Журнал аудита</h1>
     </header>
 
-    <!-- Фильтры -->
     <div class="filters-section">
       <div class="filters-grid">
         <div class="form-group">
@@ -31,17 +30,16 @@
         </div>
 
         <div class="form-group filter-actions">
-          <button @click="resetFilters" class="btn btn-secondary w-full" style="margin-bottom: var(--spacing-2);">
+          <button class="btn btn-secondary w-full" style="margin-bottom: var(--spacing-2);" @click="resetFilters">
             Сбросить
           </button>
-          <button @click="applyFilters" class="btn btn-primary w-full">
+          <button class="btn btn-primary w-full" @click="applyFilters">
             Применить
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Лог -->
     <div v-if="loading" class="loading-state">
       <div class="loading-spinner"></div>
       <p>Загрузка данных...</p>
@@ -77,7 +75,6 @@
         </tbody>
       </table>
 
-      <!-- Пагинация -->
       <div class="pagination-container">
         <div class="text-muted">
           Показано {{ logs.length }} из {{ totalItems }} записей
@@ -85,7 +82,7 @@
         <nav>
           <ul class="pagination">
             <li class="page-item" :class="{ disabled: currentPage === 0 }">
-              <button class="page-link" @click="changePage(currentPage - 1)" :disabled="currentPage === 0">
+              <button class="page-link" :disabled="currentPage === 0" @click="changePage(currentPage - 1)">
                 Назад
               </button>
             </li>
@@ -93,7 +90,7 @@
               <span class="page-link">{{ currentPage + 1 }}</span>
             </li>
             <li class="page-item" :class="{ disabled: currentPage >= totalPages - 1 }">
-              <button class="page-link" @click="changePage(currentPage + 1)" :disabled="currentPage >= totalPages - 1">
+              <button class="page-link" :disabled="currentPage >= totalPages - 1" @click="changePage(currentPage + 1)">
                 Вперёд
               </button>
             </li>
@@ -111,32 +108,34 @@ import { auditApi, type AuditLog } from '@/types/audit'
 const logs = ref<AuditLog[]>([])
 const loading = ref(false)
 
-// ВОССТАНОВЛЕНО: Переменные для серверной пагинации
 const currentPage = ref(0)
 const totalPages = ref(0)
 const totalItems = ref(0)
 
-// ВОССТАНОВЛЕНО: Фильтры, включая даты
 const filters = reactive({
   action: '',
   startDate: '',
   endDate: ''
 })
 
-// ВОССТАНОВЛЕНО: Серверный запрос с пагинацией и фильтрами
 const loadLogs = async (page: number = 0) => {
   loading.value = true
   try {
-    const response = await auditApi.getLogsWithFilters(
-      {
-        action: filters.action && filters.action.trim() !== '' ? filters.action : undefined,
-        startDate: filters.startDate && filters.startDate.trim() !== '' ? `${filters.startDate}T00:00:00` : undefined,
-        endDate: filters.endDate && filters.endDate.trim() !== '' ? `${filters.endDate}T23:59:59` : undefined
-      },
-      page
-    )
+    const response = await auditApi.getLogs(page)
+    let filteredLogs = [...response.logs]
+    if (filters.action && filters.action.trim() !== '') {
+      filteredLogs = filteredLogs.filter(log => log.action === filters.action)
+    }
+    if (filters.startDate && filters.startDate.trim() !== '') {
+      const start = new Date(filters.startDate).getTime()
+      filteredLogs = filteredLogs.filter(log => new Date(log.timestamp).getTime() >= start)
+    }
+    if (filters.endDate && filters.endDate.trim() !== '') {
+      const end = new Date(filters.endDate).getTime()
+      filteredLogs = filteredLogs.filter(log => new Date(log.timestamp).getTime() <= end)
+    }
 
-    logs.value = response.logs
+    logs.value = filteredLogs
     currentPage.value = response.currentPage
     totalPages.value = response.totalPages
     totalItems.value = response.totalItems
@@ -148,7 +147,7 @@ const loadLogs = async (page: number = 0) => {
 }
 
 const applyFilters = () => {
-  currentPage.value = 0 // Сброс на первую страницу при новом поиске
+  currentPage.value = 0
   loadLogs(0)
 }
 
@@ -162,10 +161,9 @@ const resetFilters = () => {
   filters.action = ''
   filters.startDate = ''
   filters.endDate = ''
-  applyFilters()
+  loadLogs(0)
 }
 
-// ВОССТАНОВЛЕНО: Полный список действий и классов для бейджей
 const getActionLabel = (action: string) => {
   const labels: Record<string, string> = {
     CREATE: 'Создание',
@@ -214,7 +212,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* НОВЫЙ ДИЗАЙН (сохранен из редизайна, но адаптирован) */
+
 .audit-log-page {
   max-width: 1400px;
   margin: 0 auto;
@@ -361,7 +359,6 @@ onMounted(() => {
   text-overflow: ellipsis;
 }
 
-/* Стили для бейджей */
 .badge {
   display: inline-block;
   padding: 2px 8px;
@@ -379,7 +376,6 @@ onMounted(() => {
 .badge-info { background: #e0f2fe; color: #075985; }
 .badge-secondary { background: #f1f5f9; color: #475569; }
 
-/* Пагинация */
 .pagination-container {
   display: flex;
   justify-content: space-between;
@@ -439,7 +435,7 @@ onMounted(() => {
   .details-cell {
     max-width: 150px;
   }
-  
+
   .pagination-container {
     flex-direction: column;
     gap: var(--spacing-3, 0.75rem);
