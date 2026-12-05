@@ -47,3 +47,6 @@ build/
 # logs and temp files
 *.log
 /logs/
+
+# Folders
+/docs
