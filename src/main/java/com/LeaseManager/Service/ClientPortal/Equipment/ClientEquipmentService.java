@@ -8,6 +8,7 @@ import com.LeaseManager.Repository.ContractRepository;
 import com.LeaseManager.Repository.EquipmentRepository;
 import com.LeaseManager.Security.UserDetailsImpl;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,7 +28,6 @@ public class ClientEquipmentService {
     public List<ClientEquipmentResponse> getAll(Authentication authentication)
     {
         Long clientId = extractClientId(authentication);
-
 
         List<Contract> contracts = contractRepository.findContractsByClientIdWithEquipment(clientId);
 
@@ -50,13 +50,17 @@ public class ClientEquipmentService {
     }
 
     private Long extractClientId(Authentication authentication) {
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        Object principal = authentication.getPrincipal();
 
-        if (userDetails == null || userDetails.getClientId() == null) {
-            throw new IllegalStateException("Пользователь не привязан к клиенту");
+        if (principal instanceof UserDetailsImpl userDetails && userDetails.getClientId() != null) {
+            return userDetails.getClientId();
         }
 
-        return userDetails.getClientId();
+        if (principal instanceof Jwt jwt && jwt.getClaim("clientId") instanceof Number clientId) {
+            return clientId.longValue();
+        }
+
+        throw new IllegalStateException("Пользователь не привязан к клиенту");
     }
 
     private ClientEquipmentResponse toResponse(com.LeaseManager.Entity.Equipment equipment) {

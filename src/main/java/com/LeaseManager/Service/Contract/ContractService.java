@@ -27,15 +27,18 @@ public class ContractService {
     private final ClientRepository clientRepository;
     private final EquipmentRepository equipmentRepository;
     private final PaymentScheduleRepository paymentScheduleRepository;
+    private final ContractNumberGenerator contractNumberGenerator;
 
     public ContractService(ContractRepository contractRepository,
                            ClientRepository clientRepository,
                            EquipmentRepository equipmentRepository,
-                           PaymentScheduleRepository paymentScheduleRepository) {
+                           PaymentScheduleRepository paymentScheduleRepository,
+                           ContractNumberGenerator contractNumberGenerator) {
         this.contractRepository = contractRepository;
         this.clientRepository = clientRepository;
         this.equipmentRepository = equipmentRepository;
         this.paymentScheduleRepository = paymentScheduleRepository;
+        this.contractNumberGenerator = contractNumberGenerator;
     }
 
     @Transactional(readOnly = true)
@@ -80,7 +83,9 @@ public class ContractService {
 
         String contractNumber = request.getContractNumber();
         if (contractNumber == null || contractNumber.isBlank()) {
-            contractNumber = generateContractNumber();
+            contractNumber = contractNumberGenerator.nextContractNumber();
+        } else if (contractRepository.existsByContractNumber(contractNumber)) {
+            throw new IllegalArgumentException("Договор с номером " + contractNumber + " уже существует");
         }
 
         Contract contract = Contract.builder()
@@ -99,28 +104,6 @@ public class ContractService {
         return toResponse(contractRepository.save(contract));
     }
 
-    private String generateContractNumber() {
-        int currentYear = LocalDate.now().getYear();
-        String pattern = "ЛД-" + currentYear + "-%";
-
-        List<Contract> existingContracts = contractRepository.findByContractNumberPattern(pattern);
-
-        int nextNumber = 1;
-        if (!existingContracts.isEmpty()) {
-            String lastContractNumber = existingContracts.get(0).getContractNumber();
-            String[] parts = lastContractNumber.split("-");
-            if (parts.length == 3) {
-                try {
-                    nextNumber = Integer.parseInt(parts[2]) + 1;
-                } catch (NumberFormatException e) {
-                    nextNumber = 1;
-                }
-            }
-        }
-
-        return String.format("ЛД-%d-%03d", currentYear, nextNumber);
-    }
-
     @Transactional
     public ContractResponse updateContract(Long contractId, UpdateContractRequest request) {
         Contract contract = contractRepository.findById(contractId)
@@ -132,7 +115,13 @@ public class ContractService {
         Equipment equipment = equipmentRepository.findById(request.getEquipmentId())
                 .orElseThrow(() -> new EntityNotFoundException("Оборудование не найдено с id: " + request.getEquipmentId()));
 
-        contract.setContractNumber(request.getContractNumber());
+        String newNumber = request.getContractNumber();
+        if (newNumber != null && !newNumber.isBlank()
+                && contractRepository.existsByContractNumberAndIdNot(newNumber, contractId)) {
+            throw new IllegalArgumentException("Договор с номером " + newNumber + " уже существует");
+        }
+
+        contract.setContractNumber(newNumber);
         contract.setClient(client);
         contract.setEquipment(equipment);
         contract.setStartDate(request.getStartDate());
@@ -200,21 +189,18 @@ public class ContractService {
 
         BigDecimal totalAmount = contract.getTotalAmount();
         BigDecimal annualRate = contract.getInterestRate();
-        
-        // Месячная процентная ставка
-        BigDecimal monthlyRate = annualRate != null 
+
+        BigDecimal monthlyRate = annualRate != null
             ? annualRate.divide(BigDecimal.valueOf(100), 10, BigDecimal.ROUND_HALF_UP)
                       .divide(BigDecimal.valueOf(12), 10, BigDecimal.ROUND_HALF_UP)
             : BigDecimal.ZERO;
 
-        // Аннуитетный коэффициент: A = P * (r * (1+r)^n) / ((1+r)^n - 1)
         BigDecimal one = BigDecimal.ONE;
         BigDecimal onePlusR = one.add(monthlyRate);
         BigDecimal onePlusRpowN = onePlusR.pow(periods);
         BigDecimal annuityFactor = monthlyRate.multiply(onePlusRpowN)
                 .divide(onePlusRpowN.subtract(one), 10, BigDecimal.ROUND_HALF_UP);
 
-        // Ежемесячный платёж
         BigDecimal monthlyPayment = totalAmount.multiply(annuityFactor)
                 .setScale(2, BigDecimal.ROUND_HALF_UP);
 
@@ -222,17 +208,14 @@ public class ContractService {
         BigDecimal remainingPrincipal = totalAmount;
 
         for (int i = 1; i <= periods; i++) {
-            // Дата платежа - i-й месяц от даты начала
+
             LocalDate paymentDate = startDate.plusMonths(i);
 
-            // Проценты за период
             BigDecimal interestPart = remainingPrincipal.multiply(monthlyRate)
                     .setScale(2, BigDecimal.ROUND_HALF_UP);
 
-            // Основной долг
             BigDecimal principalPart = monthlyPayment.subtract(interestPart);
 
-            // Для последнего платежа корректируем, чтобы избежать копеек
             if (i == periods) {
                 principalPart = remainingPrincipal;
                 monthlyPayment = principalPart.add(interestPart);
@@ -248,7 +231,6 @@ public class ContractService {
                     .status(PaymentScheduleStatus.PENDING)
                     .build();
 
-            // Создаём связанный платеж
             Payment payment = Payment.builder()
                     .schedule(schedule)
                     .contract(contract)

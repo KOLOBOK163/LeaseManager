@@ -60,8 +60,6 @@ public class Contract {
     @Column(name = "description", length = 1000)
     private String description;
 
-    // === Страхование ===
-
     @Column(name = "insurance_policy_number", length = 100)
     private String insurancePolicyNumber;
 
@@ -86,8 +84,6 @@ public class Contract {
     @Column(name = "insurance_type", length = 50)
     private String insuranceType;
 
-    // === Техническое обслуживание ===
-
     @Column(name = "maintenance_provider", length = 255)
     private String maintenanceProvider;
 
@@ -105,7 +101,6 @@ public class Contract {
     @JsonManagedReference("contract-payments")
     @OneToMany(mappedBy = "contract", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Payment> payments = new ArrayList<>();
-
 
     public void addPaymentSchedule(PaymentSchedule schedule) {
         paymentSchedules.add(schedule);

@@ -1,6 +1,5 @@
 package com.LeaseManager.Dto.ClientPortal.Equipment;
 
-import com.LeaseManager.Entity.EquipmentStatus;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -34,7 +33,6 @@ public class ClientEquipmentResponse {
 
     private String equipmentType;
 
-    // Размеры оборудования (ШхГхВ)
     private String dimensions;
 
     private BigDecimal weight;

@@ -1,6 +1,4 @@
--- Миграция V1.0: Создание базовой структуры таблиц системы LeaseManager
 
--- Таблица пользователей системы
 CREATE TABLE users (
     id BIGSERIAL PRIMARY KEY,
     username VARCHAR(255) NOT NULL UNIQUE,
@@ -14,7 +12,6 @@ CREATE TABLE users (
 COMMENT ON TABLE users IS 'Учётные записи сотрудников лизинговой компании';
 COMMENT ON COLUMN users.role IS 'Роль пользователя: ADMIN, MANAGER';
 
--- Таблица категорий оборудования
 CREATE TABLE categories (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -23,7 +20,6 @@ CREATE TABLE categories (
 
 COMMENT ON TABLE categories IS 'Классификация типов торгового оборудования';
 
--- Таблица клиентов
 CREATE TABLE clients (
     id BIGSERIAL PRIMARY KEY,
     full_name VARCHAR(255) NOT NULL,
@@ -44,7 +40,6 @@ CREATE TABLE clients (
 COMMENT ON TABLE clients IS 'Сведения о лизингополучателях';
 COMMENT ON COLUMN clients.client_type IS 'Тип клиента: INDIVIDUAL (физическое лицо), LEGAL_ENTITY (юридическое лицо)';
 
--- Таблица оборудования
 CREATE TABLE equipment (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -81,7 +76,6 @@ COMMENT ON TABLE equipment IS 'Реестр единиц торгового об
 COMMENT ON COLUMN equipment.status IS 'Статус: AVAILABLE (доступно), LEASED (в лизинге), MAINTENANCE (на обслуживании), SOLD (продано), WRITE_OFF (списано)';
 COMMENT ON COLUMN equipment.equipment_type IS 'Тип: REFRIGERATOR, FREEZER, SHOWCASE, CASH_REGISTER, SCALE, SHELVING, COOLER, HEAT_DISPLAY, SLICER, PACKAGING_MACHINE, TERMINAL, SCANNER, OTHER';
 
--- Таблица договоров лизинга
 CREATE TABLE contracts (
     id BIGSERIAL PRIMARY KEY,
     contract_number VARCHAR(50) NOT NULL UNIQUE,
@@ -113,7 +107,6 @@ CREATE TABLE contracts (
 COMMENT ON TABLE contracts IS 'Договоры лизинга';
 COMMENT ON COLUMN contracts.status IS 'Статус: DRAFT (черновик), ACTIVE (активен), SUSPENDED (приостановлен), CLOSED (закрыт), CANCELLED (отменён)';
 
--- Таблица графиков платежей
 CREATE TABLE payment_schedules (
     id BIGSERIAL PRIMARY KEY,
     contract_id BIGINT NOT NULL,
@@ -129,7 +122,6 @@ CREATE TABLE payment_schedules (
 COMMENT ON TABLE payment_schedules IS 'Плановые графики платежей по договорам';
 COMMENT ON COLUMN payment_schedules.status IS 'Статус: PENDING (ожидается), PAID (оплачен), OVERDUE (просрочен), PARTIAL (частично оплачен), CANCELLED (отменён)';
 
--- Таблица платежей
 CREATE TABLE payments (
     id BIGSERIAL PRIMARY KEY,
     schedule_id BIGINT NOT NULL,
@@ -149,7 +141,6 @@ COMMENT ON TABLE payments IS 'Фактические поступления де
 COMMENT ON COLUMN payments.payment_type IS 'Тип: PRINCIPAL (основной долг), INTEREST (проценты), PENALTY (штрафы), ADDITIONAL (дополнительные услуги)';
 COMMENT ON COLUMN payments.payment_method IS 'Способ: BANK_TRANSFER (безналичный), CASH (наличные), CARD (банковская карта)';
 
--- Таблица скоринга клиентов
 CREATE TABLE client_scoring (
     id BIGSERIAL PRIMARY KEY,
     client_id BIGINT NOT NULL,
@@ -169,7 +160,6 @@ CREATE TABLE client_scoring (
 COMMENT ON TABLE client_scoring IS 'Результаты автоматизированной оценки кредитоспособности';
 COMMENT ON COLUMN client_scoring.status IS 'Статус: PENDING (ожидает), APPROVED (одобрен), REJECTED (отклонён), MANUAL_REVIEW (на ручной проверке)';
 
--- Таблица инцидентов с оборудованием
 CREATE TABLE equipment_incidents (
     id BIGSERIAL PRIMARY KEY,
     equipment_id BIGINT NOT NULL,
@@ -199,7 +189,6 @@ COMMENT ON COLUMN equipment_incidents.incident_type IS 'Тип: BREAKDOWN (по�
 COMMENT ON COLUMN equipment_incidents.responsible_party IS 'Ответственная сторона: LESSOR (лизингодатель), LESSEE (лизингополучатель), INSURANCE (страховая), FORCE_MAJEURE, UNDER_INVESTIGATION';
 COMMENT ON COLUMN equipment_incidents.status IS 'Статус: REPORTED, UNDER_INVESTIGATION, REPAIR_SCHEDULED, IN_REPAIR, RESOLVED, CLOSED, CANCELLED';
 
--- Таблица журнала аудита
 CREATE TABLE audit_log (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT,

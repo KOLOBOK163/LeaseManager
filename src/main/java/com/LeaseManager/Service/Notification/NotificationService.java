@@ -104,7 +104,6 @@ public class NotificationService {
         LocalDate today = LocalDate.now();
         LocalDate threeDaysLater = today.plusDays(3);
 
-        // Получаем платежи на ближайшие 3 дня
         List<PaymentSchedule> upcomingSchedules = paymentScheduleRepository.findByPeriod(today, threeDaysLater);
 
         int sentCount = 0;

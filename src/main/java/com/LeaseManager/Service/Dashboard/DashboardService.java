@@ -89,12 +89,10 @@ public class DashboardService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM");
 
-        // Получаем последние 6 месяцев
         for (int i = 5; i >= 0; i--) {
             LocalDate date = LocalDate.now().minusMonths(i);
             months.add(date.format(DateTimeFormatter.ofPattern("MMM yyyy")));
 
-            // Сумма платежей за месяц
             LocalDateTime startOfMonth = date.withDayOfMonth(1).atStartOfDay();
             LocalDateTime endOfMonth = date.withDayOfMonth(date.lengthOfMonth()).atTime(23, 59, 59);
 
@@ -119,7 +117,6 @@ public class DashboardService {
         LocalDate today = LocalDate.now();
         LocalDate endDate = today.plusDays(7);
 
-        // Получаем графики платежей на следующие 7 дней
         List<PaymentSchedule> upcomingSchedules = paymentScheduleRepository.findByPeriod(today, endDate);
 
         return upcomingSchedules.stream()

@@ -19,13 +19,14 @@ public interface ContractRepository extends JpaRepository<Contract, Long> {
 
     Contract findByContractNumber(String contractNumber);
 
+    boolean existsByContractNumber(String contractNumber);
+
+    boolean existsByContractNumberAndIdNot(String contractNumber, Long id);
+
     @Query("SELECT c FROM Contract c WHERE c.status = :status ORDER BY c.createdDate DESC")
     List<Contract> findActiveContracts(@Param("status") Contract.ContractStatus status);
 
     List<Contract> findByEquipmentId(Long equipmentId);
-
-    @Query("SELECT c FROM Contract c WHERE c.contractNumber LIKE :pattern ORDER BY c.contractNumber DESC")
-    List<Contract> findByContractNumberPattern(@Param("pattern") String pattern);
 
     @Query("SELECT c FROM Contract c " +
            "LEFT JOIN c.client cl " +

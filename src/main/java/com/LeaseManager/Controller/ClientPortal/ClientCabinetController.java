@@ -29,9 +29,10 @@ public class ClientCabinetController {
 
     @GetMapping("/equipment/{equipmentId}")
     public ResponseEntity<ClientEquipmentResponse> getClientEquipmentById(
-            @PathVariable Long equipmentId, 
+            @PathVariable Long equipmentId,
             Authentication authentication
     ) {
         return ResponseEntity.ok(clientEquipmentService.getClientEquipmentById(authentication, equipmentId));
     }
+
 }

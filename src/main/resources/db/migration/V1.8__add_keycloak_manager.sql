@@ -1,0 +1,2 @@
+INSERT INTO public.users(username, password, role, full_name, email, active)
+VALUES ('daringpro', '$2y$10$7ped9SQ5ccAlEgloDAsQ3u6eNApvlvW75ceW./RyXXUw6UZTGeFwW', 'MANAGER', 'LIL KSBK', 'daringprofinals@example.com', true);

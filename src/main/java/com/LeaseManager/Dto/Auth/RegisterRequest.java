@@ -30,4 +30,6 @@ public class RegisterRequest {
     @Size(max = 20, message = "Номер телефона до 20 символов")
     private String phoneNumber;
 
+    private String inviteToken;
+
 }

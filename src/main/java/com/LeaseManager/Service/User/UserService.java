@@ -97,7 +97,6 @@ public class UserService {
         }
 
         if (request.getActive() != null) {
-            // Запрет на деактивацию последнего ADMIN
             if (!request.getActive() && user.getRole() == UserRole.ADMIN) {
                 long adminCount = userRepository.countByRole(UserRole.ADMIN);
                 if (adminCount <= 1) {
@@ -129,18 +128,6 @@ public class UserService {
         }
 
         userRepository.delete(user);
-    }
-
-    @Transactional
-    public void changePassword(Long userId, ChangePasswordRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("Пользователь не найден с id: " + userId));
-
-        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Неверный текущий пароль");
-        }
-        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(user);
     }
 
     @Transactional

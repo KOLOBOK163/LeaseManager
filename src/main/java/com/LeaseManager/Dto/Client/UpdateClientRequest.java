@@ -19,7 +19,6 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class UpdateClientRequest {
 
-    // Общие поля
     @NotBlank(message = "ФИО обязательно для заполнения")
     private String fullName;
 
@@ -33,7 +32,6 @@ public class UpdateClientRequest {
 
     private String inn;
 
-    // Поля для физических лиц
     private String passportSeries;
     private String passportNumber;
     private String passportIssuedBy;
@@ -42,7 +40,6 @@ public class UpdateClientRequest {
     private String registrationAddress;
     private LocalDate birthDate;
 
-    // Поля для юридических лиц
     private String companyName;
     private String kpp;
     private String ogrn;
@@ -50,7 +47,6 @@ public class UpdateClientRequest {
     private String actualAddress;
     private String contactPersonPosition;
 
-    // Банковские реквизиты
     private String bankAccount;
     private String bik;
     private String bankName;

@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "clients")
@@ -35,7 +37,6 @@ public class Client {
     @Column(name = "inn", length = 20)
     private String inn;
 
-    // Поля для физических лиц
     @Column(name = "passport_series", length = 10)
     private String passportSeries;
 
@@ -57,7 +58,6 @@ public class Client {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
-    // Поля для юридических лиц
     @Column(name = "company_name", length = 255)
     private String companyName;
 
@@ -76,7 +76,6 @@ public class Client {
     @Column(name = "contact_person_position", length = 100)
     private String contactPersonPosition;
 
-    // Банковские реквизиты (для обоих типов)
     @Column(name = "bank_account", length = 20)
     private String bankAccount;
 
@@ -86,7 +85,6 @@ public class Client {
     @Column(name = "bank_name", length = 255)
     private String bankName;
 
-    // Служебные поля
     @Column(name = "created_date", nullable = false)
     @Builder.Default
     private LocalDateTime createdDate = LocalDateTime.now();
@@ -94,8 +92,23 @@ public class Client {
     @Column(name = "updated_date")
     private LocalDateTime updatedDate;
 
+    @OneToMany(mappedBy = "client", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Invitation> invitations = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    @Builder.Default
+    private ClientStatus status = ClientStatus.PENDING_VERIFICATION;
+
     public enum ClientType {
-        INDIVIDUAL,     // Физическое лицо
-        LEGAL_ENTITY    // Юридическое лицо
+        INDIVIDUAL,
+        LEGAL_ENTITY
+    }
+
+    public enum ClientStatus {
+        PENDING_VERIFICATION,
+        VERIFIED,
+        BLOCKED
     }
 }

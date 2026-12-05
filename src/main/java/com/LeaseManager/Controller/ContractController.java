@@ -43,10 +43,10 @@ public class ContractController {
     public ResponseEntity<ContractResponse> createContract(@Valid @RequestBody CreateContractRequest request) {
         ContractResponse created = contractService.createContract(request);
         auditService.log(
-            AuditUtil.getCurrentUserId(),
+            AuditUtil.getCurrentUsername(),
             AuditLog.AuditAction.CREATE,
             "Contract",
-            created.getId(),
+                String.valueOf(created.getId()),
             "Создан договор: " + created.getContractNumber(),
             AuditUtil.getClientIp()
         );
@@ -57,10 +57,10 @@ public class ContractController {
     public ResponseEntity<ContractResponse> updateContract(@PathVariable Long id, @Valid @RequestBody UpdateContractRequest request) {
         ContractResponse updated = contractService.updateContract(id, request);
         auditService.log(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.UPDATE,
                 "Contract",
-                id,
+                String.valueOf(id),
                 "Обновлен договор: " + updated.getContractNumber(),
                 AuditUtil.getClientIp()
         );
@@ -74,10 +74,10 @@ public class ContractController {
         ContractResponse updated = contractService.changeStatus(id, request);
 
         auditService.logWithChanges(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.STATUS_CHANGE,
                 "Contract",
-                id,
+                String.valueOf(id),
                 "Статус договора " + updated.getContractNumber() + " изменен: " + oldStatus + " → " + updated.getStatus(),
                 "{\"status\": \"" + oldStatus + "\"}",
                 "{\"status\": \"" + updated.getStatus() + "\"}",
@@ -92,10 +92,10 @@ public class ContractController {
         contractService.delete(id);
 
         auditService.log(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.DELETE,
                 "Contract",
-                id,
+                String.valueOf(id),
                 "Удален договор: " + contract.getContractNumber(),
                 AuditUtil.getClientIp()
         );
@@ -112,10 +112,10 @@ public class ContractController {
 
         ContractResponse contract = contractService.getContractById(id);
         auditService.log(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.CREATE,
                 "PaymentSchedule",
-                id,
+                String.valueOf(id),
                 "Сгенерирован график платежей для договора " + contract.getContractNumber() + " (" + schedules.size() + " периодов)",
                 AuditUtil.getClientIp()
         );

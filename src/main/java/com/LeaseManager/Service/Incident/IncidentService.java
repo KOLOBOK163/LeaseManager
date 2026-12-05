@@ -81,7 +81,7 @@ public class IncidentService {
 
         EquipmentIncident saved = incidentRepository.save(incident);
 
-        auditService.log(userId, AuditLog.AuditAction.CREATE, "EquipmentIncident", saved.getId(),
+        auditService.log(reporter.getUsername(), AuditLog.AuditAction.CREATE, "EquipmentIncident", String.valueOf(saved.getId()),
                 "Создан инцидент: " + request.getIncidentType() + " для оборудования " + equipment.getName(), null);
 
         return mapToResponse(saved);
@@ -148,7 +148,9 @@ public class IncidentService {
 
         EquipmentIncident updated = incidentRepository.save(incident);
 
-        auditService.log(userId, AuditLog.AuditAction.UPDATE, "EquipmentIncident", updated.getId(),
+        User updater = (userId != null) ? userRepository.findById(userId).orElse(null) : null;
+        String username = (updater != null) ? updater.getUsername() : "system";
+        auditService.log(username, AuditLog.AuditAction.UPDATE, "EquipmentIncident", String.valueOf(updated.getId()),
                 "Обновлён инцидент #" + incidentId, null);
 
         return mapToResponse(updated);
@@ -209,7 +211,6 @@ public class IncidentService {
 
         BigDecimal initialCost = equipment.getPrice();
 
-        // Рассчитываем амортизацию
         int totalPeriods = contract.getPaymentPeriodMonths();
         long monthsPassed = java.time.temporal.ChronoUnit.MONTHS.between(
                 contract.getStartDate(), LocalDateTime.now());
@@ -218,20 +219,16 @@ public class IncidentService {
                 .multiply(BigDecimal.valueOf(monthsPassed))
                 .divide(BigDecimal.valueOf(totalPeriods), 2, BigDecimal.ROUND_HALF_UP);
 
-        // Остаточная стоимость
         BigDecimal residualValue = initialCost.subtract(amortization);
 
-        // Упущенная выгода (30% от оставшихся платежей)
         long remainingPeriods = totalPeriods - monthsPassed;
         BigDecimal monthlyPayment = contract.getTotalAmount()
                 .divide(BigDecimal.valueOf(totalPeriods), 2, BigDecimal.ROUND_HALF_UP);
         BigDecimal remainingPayments = monthlyPayment.multiply(BigDecimal.valueOf(remainingPeriods));
         BigDecimal lostProfit = remainingPayments.multiply(BigDecimal.valueOf(0.3));
 
-        // Штраф (10% от остаточной стоимости)
         BigDecimal penalty = residualValue.multiply(BigDecimal.valueOf(0.1));
 
-        // Итоговая компенсация
         BigDecimal totalCompensation = residualValue.add(lostProfit).add(penalty);
 
         return totalCompensation.setScale(2, BigDecimal.ROUND_HALF_UP);
@@ -245,7 +242,7 @@ public class IncidentService {
 
         incidentRepository.deleteById(incidentId);
 
-        auditService.log(userId, AuditLog.AuditAction.DELETE, "EquipmentIncident", incidentId,
+        auditService.log(String.valueOf(userId), AuditLog.AuditAction.DELETE, "EquipmentIncident", String.valueOf(incidentId),
                 "Удалён инцидент #" + incidentId, null);
     }
 

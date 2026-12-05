@@ -57,7 +57,6 @@ public class UserController {
             return ResponseEntity.noContent().build();
     }
 
-
     @PostMapping("/{id}/change-password")
     public ResponseEntity<Map<String, String>> changeUserPassword(
             @PathVariable Long id,

@@ -13,7 +13,6 @@ public class BankAccountValidator {
         accountNumber = accountNumber.trim().replaceAll("\\s+", "");
         bik = bik.trim().replaceAll("\\s+", "");
 
-        // Проверяем формат
         if (!accountNumber.matches("\\d{20}")) {
             return false;
         }
@@ -36,7 +35,7 @@ public class BankAccountValidator {
     }
 
     private boolean checkControlSum(String bikAccountNumber) {
-        // Берём последние 3 цифры БИК + 20 цифр счёта = 23 цифры
+
         if (bikAccountNumber.length() != 23) {
             return false;
         }

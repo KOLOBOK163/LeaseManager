@@ -38,9 +38,6 @@ public class ExportController {
         }
     }
 
-    /**
-     * Экспорт всех договоров в Excel
-     */
     @GetMapping("/contracts/excel")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<ByteArrayResource> exportAllContractsToExcel() {

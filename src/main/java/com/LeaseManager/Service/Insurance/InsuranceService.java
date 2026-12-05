@@ -81,15 +81,6 @@ public class InsuranceService {
                 .build();
     }
 
-    /**
-     * Рассчитать страховую премию на основе стоимости оборудования
-     *
-     * Тарифы:
-     * - Холодильное оборудование: 2.5%
-     * - Кассовое оборудование: 1.5%
-     * - Торговые витрины: 3%
-     * - Прочее: 2%
-     */
     public BigDecimal calculateInsurancePremium(Equipment equipment) {
         BigDecimal equipmentPrice = equipment.getPrice();
         BigDecimal rate;
@@ -99,21 +90,21 @@ public class InsuranceService {
                 case REFRIGERATOR:
                 case FREEZER:
                 case COOLER:
-                    rate = BigDecimal.valueOf(0.025); // 2.5%
+                    rate = BigDecimal.valueOf(0.025);
                     break;
                 case CASH_REGISTER:
                 case TERMINAL:
-                    rate = BigDecimal.valueOf(0.015); // 1.5%
+                    rate = BigDecimal.valueOf(0.015);
                     break;
                 case SHOWCASE:
                 case HEAT_DISPLAY:
-                    rate = BigDecimal.valueOf(0.03); // 3%
+                    rate = BigDecimal.valueOf(0.03);
                     break;
                 default:
-                    rate = BigDecimal.valueOf(0.02); // 2%
+                    rate = BigDecimal.valueOf(0.02);
             }
         } else {
-            rate = BigDecimal.valueOf(0.02); // 2% по умолчанию
+            rate = BigDecimal.valueOf(0.02);
         }
 
         return equipmentPrice.multiply(rate).setScale(2, RoundingMode.HALF_UP);

@@ -47,13 +47,13 @@ public class ClientServiceImpl implements ClientService {
     @Transactional(readOnly = true)
     public List<ClientResponse> getAllClients(String searchQuery) {
         List<Client> clients;
-        
+
         if (searchQuery != null && !searchQuery.isBlank()) {
             clients = clientRepository.searchClients(searchQuery.toLowerCase());
         } else {
             clients = clientRepository.findAll();
         }
-        
+
         return clients.stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
@@ -93,7 +93,7 @@ public class ClientServiceImpl implements ClientService {
                 .email(request.getEmail())
                 .clientType(request.getClientType())
                 .inn(request.getInn())
-                // Поля для физических лиц
+
                 .passportSeries(request.getPassportSeries())
                 .passportNumber(request.getPassportNumber())
                 .passportIssuedBy(request.getPassportIssuedBy())
@@ -101,17 +101,18 @@ public class ClientServiceImpl implements ClientService {
                 .passportDepartmentCode(request.getPassportDepartmentCode())
                 .registrationAddress(request.getRegistrationAddress())
                 .birthDate(request.getBirthDate())
-                // Поля для юридических лиц
+
                 .companyName(request.getCompanyName())
                 .kpp(request.getKpp())
                 .ogrn(request.getOgrn())
                 .legalAddress(request.getLegalAddress())
                 .actualAddress(request.getActualAddress())
                 .contactPersonPosition(request.getContactPersonPosition())
-                // Банковские реквизиты
+
                 .bankAccount(request.getBankAccount())
                 .bik(request.getBik())
                 .bankName(request.getBankName())
+                .status(Client.ClientStatus.VERIFIED)
                 .createdDate(LocalDateTime.now())
                 .build();
 
@@ -168,7 +169,6 @@ public class ClientServiceImpl implements ClientService {
         client.setClientType(request.getClientType());
         client.setInn(request.getInn());
 
-        // Поля для физических лиц
         client.setPassportSeries(request.getPassportSeries());
         client.setPassportNumber(request.getPassportNumber());
         client.setPassportIssuedBy(request.getPassportIssuedBy());
@@ -177,7 +177,6 @@ public class ClientServiceImpl implements ClientService {
         client.setRegistrationAddress(request.getRegistrationAddress());
         client.setBirthDate(request.getBirthDate());
 
-        // Поля для юридических лиц
         client.setCompanyName(request.getCompanyName());
         client.setKpp(request.getKpp());
         client.setOgrn(request.getOgrn());
@@ -185,7 +184,6 @@ public class ClientServiceImpl implements ClientService {
         client.setActualAddress(request.getActualAddress());
         client.setContactPersonPosition(request.getContactPersonPosition());
 
-        // Банковские реквизиты
         client.setBankAccount(request.getBankAccount());
         client.setBik(request.getBik());
         client.setBankName(request.getBankName());
@@ -193,6 +191,26 @@ public class ClientServiceImpl implements ClientService {
 
         Client updatedClient = clientRepository.save(client);
         return toResponse(updatedClient);
+    }
+
+    @Override
+    public ClientResponse verifyClient(Long clientId) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new EntityNotFoundException("Клиент не найден с id: " + clientId));
+
+        if(client.getStatus() == Client.ClientStatus.BLOCKED)
+        {
+            throw new IllegalStateException("Клиент заблокирован");
+        }
+
+        if(client.getStatus() == Client.ClientStatus.VERIFIED)
+        {
+            return toResponse(client);
+        }
+
+        client.setStatus(Client.ClientStatus.VERIFIED);
+        client.setUpdatedDate(LocalDateTime.now());
+        return toResponse(clientRepository.save(client));
     }
 
     @Override
@@ -216,8 +234,9 @@ public class ClientServiceImpl implements ClientService {
                 .phoneNumber(client.getPhoneNumber())
                 .email(client.getEmail())
                 .clientType(client.getClientType())
+                .clientStatus(client.getStatus())
                 .inn(client.getInn())
-                // Поля для физических лиц
+
                 .passportSeries(client.getPassportSeries())
                 .passportNumber(client.getPassportNumber())
                 .passportIssuedBy(client.getPassportIssuedBy())
@@ -225,14 +244,14 @@ public class ClientServiceImpl implements ClientService {
                 .passportDepartmentCode(client.getPassportDepartmentCode())
                 .registrationAddress(client.getRegistrationAddress())
                 .birthDate(client.getBirthDate())
-                // Поля для юридических лиц
+
                 .companyName(client.getCompanyName())
                 .kpp(client.getKpp())
                 .ogrn(client.getOgrn())
                 .legalAddress(client.getLegalAddress())
                 .actualAddress(client.getActualAddress())
                 .contactPersonPosition(client.getContactPersonPosition())
-                // Банковские реквизиты
+
                 .bankAccount(client.getBankAccount())
                 .bik(client.getBik())
                 .bankName(client.getBankName())

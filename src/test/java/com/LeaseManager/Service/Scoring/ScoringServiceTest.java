@@ -54,7 +54,7 @@ class ScoringServiceTest {
         ClientScoring result = scoringService.performScoring(testClient);
 
         assertNotNull(result);
-        assertTrue(result.getScore() >= 50); // Базовый балл + бонусы
+        assertTrue(result.getScore() >= 50);
         assertEquals(ClientScoring.ScoringStatus.AUTO_APPROVED, result.getStatus());
         assertTrue(result.getAutoApproved());
         verify(scoringRepository, times(1)).save(any(ClientScoring.class));
@@ -74,7 +74,7 @@ class ScoringServiceTest {
         ClientScoring result = scoringService.performScoring(minimalClient);
 
         assertNotNull(result);
-        assertEquals(50, result.getScore()); // Только базовый балл
+        assertEquals(50, result.getScore());
         assertEquals(ClientScoring.ScoringStatus.MANUAL_REVIEW, result.getStatus());
         assertTrue(result.getManualReviewRequired());
     }

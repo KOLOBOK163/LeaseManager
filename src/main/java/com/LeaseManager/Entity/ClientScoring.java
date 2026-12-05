@@ -53,7 +53,7 @@ public class ClientScoring {
     private String rejectionReason;
 
     public enum ScoringStatus {
-        PENDING,        // Ожидает проверки
+        PENDING,
         AUTO_APPROVED,
         MANUAL_REVIEW,
         APPROVED,

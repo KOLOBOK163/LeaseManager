@@ -72,7 +72,7 @@ public class ScoringController {
     public ResponseEntity<ScoringResponse> approveManually(
             @PathVariable Long scoringId,
             @RequestBody ManualReviewRequest request) {
-        // TODO: получить ID текущего пользователя из SecurityContext
+
         Long managerId = 1L;
         ClientScoring scoring = scoringService.approveManually(scoringId, managerId, request.getComment());
         return ResponseEntity.ok(toResponse(scoring));
@@ -83,7 +83,7 @@ public class ScoringController {
     public ResponseEntity<ScoringResponse> rejectManually(
             @PathVariable Long scoringId,
             @RequestBody ManualReviewRequest request) {
-        // TODO: получить ID текущего пользователя из SecurityContext
+
         Long managerId = 1L;
         ClientScoring scoring = scoringService.rejectManually(scoringId, managerId, request.getRejectionReason());
         return ResponseEntity.ok(toResponse(scoring));

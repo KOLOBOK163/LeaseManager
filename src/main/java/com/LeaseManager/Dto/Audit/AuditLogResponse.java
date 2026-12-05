@@ -3,7 +3,7 @@ package com.LeaseManager.Dto.Audit;
 import com.LeaseManager.Entity.AuditLog;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -11,15 +11,14 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AuditLogResponse {
-    private Long id;
-    private Long userId;
+    private String id;
     private String username;
     private AuditLog.AuditAction action;
     private String entityType;
-    private Long entityId;
+    private String entityId;
     private String description;
     private String oldValue;
     private String newValue;
     private String ipAddress;
-    private LocalDateTime timestamp;
+    private Instant timestamp;
 }

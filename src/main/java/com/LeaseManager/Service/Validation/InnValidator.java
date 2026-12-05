@@ -38,7 +38,7 @@ public class InnValidator {
     }
 
     private boolean validateInn12(String inn) {
-        // Проверка 11-й цифры
+
         int[] coefficients11 = {7, 2, 4, 10, 3, 5, 9, 4, 6, 8};
         int checksum11 = 0;
 

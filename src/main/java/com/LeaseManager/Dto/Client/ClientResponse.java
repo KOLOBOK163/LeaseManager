@@ -25,6 +25,7 @@ public class ClientResponse {
     private String phoneNumber;
     private String email;
     private Client.ClientType clientType;
+    private Client.ClientStatus clientStatus;
     private String inn;
 
     private String passportSeries;

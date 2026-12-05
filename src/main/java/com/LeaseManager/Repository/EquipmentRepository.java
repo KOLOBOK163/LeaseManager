@@ -18,7 +18,7 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
            "INNER JOIN Contract c ON c.equipment.id = e.id " +
            "WHERE e.id = :equipmentId AND c.client.id = :clientId")
     Optional<Equipment> findByIdAndClientId(
-        @Param("equipmentId") Long equipmentId, 
+        @Param("equipmentId") Long equipmentId,
         @Param("clientId") Long clientId
     );
 }

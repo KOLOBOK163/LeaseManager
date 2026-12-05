@@ -92,7 +92,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .build();
 
         if (request.getDocumentNumber() != null && !request.getDocumentNumber().isBlank()) {
-            payment.setComment((request.getComment() != null ? request.getComment() + ". " : "") 
+            payment.setComment((request.getComment() != null ? request.getComment() + ". " : "")
                 + "Документ: " + request.getDocumentNumber());
         }
 

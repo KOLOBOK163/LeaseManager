@@ -6,21 +6,15 @@ import com.LeaseManager.Dto.Client.UpdateClientRequest;
 import com.LeaseManager.Entity.AuditLog;
 import com.LeaseManager.Service.Audit.AuditService;
 import com.LeaseManager.Service.Client.ClientService;
+import com.LeaseManager.Service.Invite.InvitationService;
 import com.LeaseManager.Util.AuditUtil;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/clients")
@@ -28,10 +22,12 @@ public class ClientController {
 
     private final ClientService clientService;
     private final AuditService auditService;
+    private final InvitationService invitationService;
 
-    public ClientController(ClientService clientService, AuditService auditService) {
+    public ClientController(ClientService clientService, AuditService auditService, InvitationService invitationService) {
         this.clientService = clientService;
         this.auditService = auditService;
+        this.invitationService = invitationService;
     }
 
     @GetMapping
@@ -50,10 +46,10 @@ public class ClientController {
     public ResponseEntity<ClientResponse> createClient(@Valid @RequestBody CreateClientRequest request) {
         ClientResponse created = clientService.createClient(request);
         auditService.log(
-            AuditUtil.getCurrentUserId(),
+            AuditUtil.getCurrentUsername(),
             AuditLog.AuditAction.CREATE,
             "Client",
-            created.getId(),
+                String.valueOf(created.getId()),
             "Создан клиент: " + created.getFullName(),
             AuditUtil.getClientIp()
         );
@@ -64,10 +60,10 @@ public class ClientController {
     public ResponseEntity<ClientResponse> updateClient(@PathVariable Long id, @Valid @RequestBody UpdateClientRequest request) {
         ClientResponse updated = clientService.updateClient(id, request);
         auditService.log(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.UPDATE,
                 "Client",
-                id,
+                String.valueOf(id),
                 "Обновлен клиент: " + updated.getFullName(),
                 AuditUtil.getClientIp()
         );
@@ -79,13 +75,41 @@ public class ClientController {
         ClientResponse client = clientService.getClientById(id);
         clientService.delete(id);
         auditService.log(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.DELETE,
                 "Client",
-                id,
+                String.valueOf(id),
                 "Удален клиент: " + client.getFullName(),
                 AuditUtil.getClientIp()
             );
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/invite")
+    public ResponseEntity<Map<String, String>> inviteClient(@PathVariable Long id) {
+        String token = invitationService.createInvite(id);
+        auditService.log(
+                AuditUtil.getCurrentUsername(),
+                AuditLog.AuditAction.CREATE,
+                "Invitation",
+                String.valueOf(id),
+                "Приглашение отправлено клиенту id=" + id,
+                AuditUtil.getClientIp()
+        );
+        return ResponseEntity.ok(Map.of("token", token));
+    }
+
+    @PatchMapping("/{id}/verify")
+    public ResponseEntity<ClientResponse> verifyClient(@PathVariable Long id) {
+        ClientResponse verified = clientService.verifyClient(id);
+        auditService.log(
+                AuditUtil.getCurrentUsername(),
+                AuditLog.AuditAction.APPROVE,
+                "Client",
+                String.valueOf(id),
+                "Клиент подтверждён менеджером: " + verified.getFullName(),
+                AuditUtil.getClientIp()
+        );
+        return ResponseEntity.ok(verified);
     }
 }

@@ -4,6 +4,7 @@ import com.LeaseManager.Security.UserDetailsImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -24,9 +25,18 @@ public class AuditUtil {
     public static String getCurrentUsername() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication != null && authentication.getPrincipal() instanceof UserDetailsImpl) {
-                UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+            if (authentication != null && authentication.getPrincipal() instanceof UserDetailsImpl userDetails) {
                 return userDetails.getUsername();
+            }
+            if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
+                String preferredUsername = jwt.getClaimAsString("preferred_username");
+                if (preferredUsername != null && !preferredUsername.isBlank()) {
+                    return preferredUsername;
+                }
+                String subject = jwt.getSubject();
+                if (subject != null && !subject.isBlank()) {
+                    return subject;
+                }
             }
         } catch (Exception e) {
         }

@@ -47,10 +47,10 @@ public class PaymentScheduleController {
     public ResponseEntity<PaymentScheduleResponse> markAsPaid(@PathVariable Long id, @Valid @RequestBody(required = false) MarkAsPaidRequest request) {
         PaymentScheduleResponse response = paymentScheduleService.markAsPaid(id, request != null ? request : new MarkAsPaidRequest());
         auditService.logWithChanges(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.STATUS_CHANGE,
                 "PaymentSchedule",
-                id,
+                String.valueOf(id),
                 "Платеж отмечен как оплаченный (Договор ID: " + response.getContractId() + ", Период: " + response.getPeriodNumber() + ", Сумма: " + response.getTotalAmount() + ")",
                 "{\"status\": \"PENDING\"}",
                 "{\"status\": \"PAID\"}",
@@ -63,10 +63,10 @@ public class PaymentScheduleController {
     public ResponseEntity<PaymentScheduleResponse> cancelSchedule(@PathVariable Long id) {
         PaymentScheduleResponse response = paymentScheduleService.cancelSchedule(id);
         auditService.log(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.STATUS_CHANGE,
                 "PaymentSchedule",
-                id,
+                String.valueOf(id),
                 "Платеж отменен (Договор ID: " + response.getContractId() + ", Период: " + response.getPeriodNumber() + ")",
                 AuditUtil.getClientIp()
         );

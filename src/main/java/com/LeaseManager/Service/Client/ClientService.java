@@ -15,5 +15,8 @@ public interface ClientService {
 
     ClientResponse updateClient(Long clientId, UpdateClientRequest request);
 
+    ClientResponse verifyClient(Long clientId);
+
     void delete(Long clientId);
+
 }

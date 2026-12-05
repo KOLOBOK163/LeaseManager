@@ -14,9 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Контроллер для управления страхованием
- */
 @RestController
 @RequestMapping("/api/insurance")
 public class InsuranceController {

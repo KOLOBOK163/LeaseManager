@@ -20,6 +20,49 @@ services:
     networks:
       - leasemanager-network
 
+  keycloak:
+    container_name: leasemanager_keycloak
+    image: quay.io/keycloak/keycloak:26.8
+    command: start-dev --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://database:5432/leasemanager
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: 12345678
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 8180
+      KC_HTTP_ENABLED: "true"
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/leasemanager-realm.json:/opt/keycloak/data/import/leasemanager-realm.json
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - leasemanager-network
+
+  mongodb:
+    container_name: leasemanager_mongodb
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: leasemanager
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+    networks:
+      - leasemanager-network
+
   app:
     image: leasemanager:latest
     build: .
@@ -29,17 +72,18 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      keycloak:
+        condition: service_started
+      mongodb:
+        condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/leasemanager
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: 12345678
-      JWT_SECRET: LeaseManagerSecretKeyForJwtTokenGenerationAndValidation2026
+      SPRING_PROFILES_ACTIVE: docker
     networks:
       - leasemanager-network
 
 volumes:
   database_data:
-
+  mongodb_data:
 networks:
   leasemanager-network:
     driver: bridge

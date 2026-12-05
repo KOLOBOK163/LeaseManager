@@ -68,43 +68,36 @@ public class ScoringService {
     }
 
     private int calculateScore(Client client) {
-        int score = 50; // Базовый балл для новых клиентов
+        int score = 50;
 
-        // 1. Проверка наличия ИНН (+10 баллов)
         if (client.getInn() != null && !client.getInn().isEmpty()) {
             score += 10;
         }
 
-        // 2. Проверка типа клиента (юрлица надёжнее)
         if (client.getClientType() == Client.ClientType.LEGAL_ENTITY) {
             score += 10;
         }
 
-        // 3. Проверка наличия банковских реквизитов (+5 баллов)
         if (client.getBankAccount() != null && !client.getBankAccount().isEmpty()) {
             score += 5;
         }
 
-        // 4. Анализ истории договоров
         List<Contract> contracts = contractRepository.findByClientId(client.getId());
         if (!contracts.isEmpty()) {
             score += analyzeContractHistory(contracts);
         }
 
-        // Ограничиваем диапазон 0-100
         return Math.max(0, Math.min(100, score));
     }
 
     private int analyzeContractHistory(List<Contract> contracts) {
         int historyScore = 0;
 
-        // Количество завершённых договоров (+5 баллов за каждый, максимум 15)
         long closedContracts = contracts.stream()
                 .filter(c -> c.getStatus() == Contract.ContractStatus.CLOSED)
                 .count();
         historyScore += Math.min(15, closedContracts * 5);
 
-        // Проверка просрочек
         int overdueCount = 0;
         int totalPayments = 0;
 
@@ -118,12 +111,10 @@ public class ScoringService {
             overdueCount += overdue;
         }
 
-        // Штраф за просрочки (-5 баллов за каждую просрочку, максимум -20)
         if (overdueCount > 0) {
             historyScore -= Math.min(20, overdueCount * 5);
         }
 
-        // Бонус за отсутствие просрочек при наличии платежей (+10 баллов)
         if (totalPayments > 0 && overdueCount == 0) {
             historyScore += 10;
         }

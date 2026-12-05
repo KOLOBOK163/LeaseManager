@@ -42,10 +42,10 @@ public class EquipmentController {
     public ResponseEntity<EquipmentResponse> createEquipment(@Valid @RequestBody CreateEquipmentRequest request) {
         EquipmentResponse created = equipmentService.createEquipment(request);
         auditService.log(
-            AuditUtil.getCurrentUserId(),
+            AuditUtil.getCurrentUsername(),
             AuditLog.AuditAction.CREATE,
             "Equipment",
-            created.getId(),
+                String.valueOf(created.getId()),
             "Создано оборудование: " + created.getName(),
             AuditUtil.getClientIp()
         );
@@ -56,10 +56,10 @@ public class EquipmentController {
     public ResponseEntity<EquipmentResponse> updateEquipment(@PathVariable Long id, @Valid @RequestBody CreateEquipmentRequest request) {
         EquipmentResponse updated = equipmentService.updateEquipment(id, request);
         auditService.log(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.UPDATE,
                 "Equipment",
-                id,
+                String.valueOf(id),
                 "Обновлено оборудование: " + updated.getName(),
                 AuditUtil.getClientIp()
         );
@@ -71,10 +71,10 @@ public class EquipmentController {
         EquipmentResponse equipment = equipmentService.getEquipmentById(id);
         equipmentService.delete(id);
         auditService.log(
-                AuditUtil.getCurrentUserId(),
+                AuditUtil.getCurrentUsername(),
                 AuditLog.AuditAction.DELETE,
                 "Equipment",
-                id,
+                String.valueOf(id),
                 "Удалено оборудование: " + equipment.getName(),
                 AuditUtil.getClientIp()
         );

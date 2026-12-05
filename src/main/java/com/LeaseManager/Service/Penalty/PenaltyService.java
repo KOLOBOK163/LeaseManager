@@ -23,7 +23,7 @@ public class PenaltyService {
     private final PaymentRepository paymentRepository;
 
     @Value("${penalty.daily-rate:0.1}")
-    private BigDecimal dailyPenaltyRate; // 0.1% в день по умолчанию
+    private BigDecimal dailyPenaltyRate;
 
     public PenaltyService(PaymentScheduleRepository paymentScheduleRepository,
                          PaymentRepository paymentRepository) {
@@ -47,7 +47,6 @@ public class PenaltyService {
 
         BigDecimal amount = schedule.getTotalAmount();
 
-        // Пеня = Сумма × Дни × Ставка
         BigDecimal penalty = amount
                 .multiply(BigDecimal.valueOf(daysOverdue))
                 .multiply(dailyPenaltyRate.divide(BigDecimal.valueOf(100), 10, BigDecimal.ROUND_HALF_UP));
@@ -106,7 +105,7 @@ public class PenaltyService {
         int penaltiesCreated = 0;
 
         for (PaymentSchedule schedule : overdueSchedules) {
-            // Проверяем, не создана ли уже пеня за сегодня
+
             boolean penaltyExists = schedule.getPayments().stream()
                     .anyMatch(p -> p.getPaymentType() == Payment.PaymentType.PENALTY &&
                                  p.getDueDate().toLocalDate().equals(LocalDate.now()));
@@ -116,7 +115,7 @@ public class PenaltyService {
                     createPenaltyPayment(schedule.getId());
                     penaltiesCreated++;
                 } catch (Exception e) {
-                    // Логируем ошибку, но продолжаем обработку
+
                     System.err.println("Ошибка создания пени для графика " + schedule.getId() + ": " + e.getMessage());
                 }
             }
